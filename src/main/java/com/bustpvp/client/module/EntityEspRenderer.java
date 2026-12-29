@@ -3,9 +3,8 @@ package com.bustpvp.client.module;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.DrawStyle;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -40,12 +39,7 @@ public final class EntityEspRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         if (module == null || !module.enabled() || client.world == null || client.player == null) return;
 
-        var consumers = context.consumers();
-        var matrices = context.matrices();
-        if (consumers == null || matrices == null) return;
-
-        Vec3d camera = context.worldState().cameraRenderState.pos;
-        VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
+        try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
         for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || entity.isRemoved() || !entity.isAlive()) continue;
@@ -53,24 +47,23 @@ public final class EntityEspRenderer {
             double distanceSquared = client.player.squaredDistanceTo(entity);
             if (distanceSquared > maxDistance * maxDistance) continue;
 
-            float red;
-            float green;
-            float blue;
+            int color;
 
             if (entity instanceof PlayerEntity) {
-                red = 1.0F; green = 0.25F; blue = 0.30F;
+                color = 0xFFFF4050;
             } else if (entity instanceof ItemEntity) {
-                red = 1.0F; green = 0.78F; blue = 0.18F;
+                color = 0xFFFFC832;
             } else if (entity instanceof ProjectileEntity) {
-                red = 0.20F; green = 0.90F; blue = 1.0F;
+                color = 0xFF33E6FF;
             } else if (entity instanceof LivingEntity) {
-                red = 0.30F; green = 1.0F; blue = 0.42F;
+                color = 0xFF4DFF70;
             } else {
                 continue;
             }
 
-            Box box = entity.getBoundingBox().offset(-camera.x, -camera.y, -camera.z).expand(0.025);
-            WorldRenderer.drawBox(matrices, lines, box, red, green, blue, 0.95F);
+            Box box = entity.getBoundingBox().expand(0.025);
+            GizmoDrawing.box(box, DrawStyle.stroked(color, 1.5F));
+        }
         }
     }
 }
