@@ -390,7 +390,7 @@ public final class ModuleManager {
         // Extended module pack — visible in ClickGUI, implementation is explicitly marked as planned.
         MODULES.add(new ClientModule("NoWeather", "Hide rain, snow and thunder visuals locally", Category.VISUALS, false));
         MODULES.add(new ClientModule("PlayerArrows", "Show directional arrows to players within 128 blocks", Category.HUD, true));
-        MODULES.add(new ClientModule("AutoSprint", "Automatically sprint while moving", Category.MOVEMENT, false));
+        MODULES.add(new ClientModule("AutoSprint", "Automatically sprint while moving", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("NoSlow", "Reduce movement slowdown from selected actions", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("Step", "Adjust step height for easier climbing", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("Spider", "Climb certain walls", Category.MOVEMENT, false));
@@ -450,6 +450,7 @@ public final class ModuleManager {
         }
 
         ClientModule toggleSprint = getModule("ToggleSprint");
+        ClientModule autoSprint = getModule("AutoSprint");
         ClientModule autoWalk = getModule("AutoWalk");
         ClientModule autoJump = getModule("AutoJump");
         ClientModule autoRespawn = getModule("AutoRespawn");
@@ -516,9 +517,11 @@ public final class ModuleManager {
             client.options.jumpKey.setPressed(physicalJump || jumping || antiAfkJump);
 
             if (client.player != null) {
-                boolean sprint = toggleSprint != null && toggleSprint.enabled()
-                    && client.player.forwardSpeed > 0.0F && !client.player.isSneaking();
-                if (toggleSprint != null && toggleSprint.enabled()) {
+                boolean sprintModuleEnabled = (toggleSprint != null && toggleSprint.enabled())
+                    || (autoSprint != null && autoSprint.enabled());
+                boolean sprint = sprintModuleEnabled && client.player.forwardSpeed > 0.0F
+                    && !client.player.isSneaking() && client.player.getHungerManager().getFoodLevel() > 6;
+                if (sprintModuleEnabled) {
                     client.options.sprintKey.setPressed(sprint);
                 }
             }
