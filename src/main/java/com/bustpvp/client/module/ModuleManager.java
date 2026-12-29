@@ -307,7 +307,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("ChunkBorders", "Display chunk boundaries", Category.WORLD, true));
 
         // Misc
-        MODULES.add(new ClientModule("AutoGG", "Send a configurable message after a match", Category.MISC, false));
+        MODULES.add(new ClientModule("AutoGG", "Send GG after a victory message", Category.MISC, true));
         MODULES.add(new ClientModule("AutoCommand", "Run configurable commands from hotkeys", Category.MISC, false));
 
         // Settings / interface
