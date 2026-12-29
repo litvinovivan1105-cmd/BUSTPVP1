@@ -401,7 +401,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoTotem", "Move a totem into the offhand when needed", Category.COMBAT, true));
         MODULES.add(new ClientModule("AutoPotion", "Use configured potions in suitable situations", Category.COMBAT, false));
         MODULES.add(new ClientModule("Velocity", "Configure client-side knockback presentation", Category.COMBAT, false));
-        MODULES.add(new ClientModule("Hitbox", "Show configurable entity hitbox overlays", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Hitbox", "Show configurable entity hitbox overlays", Category.VISUALS, true));
         MODULES.add(new ClientModule("NameTags", "Enhanced entity name labels", Category.VISUALS, false));
         MODULES.add(new ClientModule("ItemPhysics", "Enhanced dropped-item presentation", Category.VISUALS, false));
         MODULES.add(new ClientModule("ClockHUD", "Display an in-game clock", Category.HUD, true));
@@ -421,7 +421,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("SoundESP", "Visualize the direction of selected sounds", Category.VISUALS, false));
         MODULES.add(new ClientModule("FriendList", "Manage trusted player names", Category.MISC, false));
         MODULES.add(new ClientModule("EnemyList", "Manage marked player names", Category.MISC, false));
-        MODULES.add(new ClientModule("AutoToolTip", "Show extra item information in tooltips", Category.HUD, false));
+        MODULES.add(new ClientModule("AutoToolTip", "Show extra item information in tooltips", Category.HUD, true));
     }
 
     public static List<ClientModule> all() {
