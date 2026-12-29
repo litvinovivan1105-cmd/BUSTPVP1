@@ -219,7 +219,7 @@ public final class ModuleManager {
             && client.options.attackKey.isPressed()
             && client.crosshairTarget instanceof BlockHitResult blockHit) {
             var state = client.world.getBlockState(blockHit.getBlockPos());
-            int bestSlot = client.player.getInventory().selectedSlot;
+            int bestSlot = client.player.getInventory().getSelectedSlot();
             float bestSpeed = client.player.getInventory().getStack(bestSlot).getMiningSpeedMultiplier(state);
             for (int slot = 0; slot < 9; slot++) {
                 ItemStack stack = client.player.getInventory().getStack(slot);
@@ -229,7 +229,7 @@ public final class ModuleManager {
                     bestSlot = slot;
                 }
             }
-            client.player.getInventory().selectedSlot = bestSlot;
+            client.player.getInventory().setSelectedSlot(bestSlot);
         }
 
         if (client.options != null) {
