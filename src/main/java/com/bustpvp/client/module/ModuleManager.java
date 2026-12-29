@@ -199,7 +199,16 @@ public final class ModuleManager {
         public boolean enabled() { return enabled; }
 
         public void toggle() {
-            if (implemented) { enabled = !enabled; saveStates(); }
+            if (implemented) {
+                enabled = !enabled;
+                saveStates();
+                ClientModule notifications = ModuleManager.getModule("Notifications");
+                MinecraftClient client = MinecraftClient.getInstance();
+                if (notifications != null && notifications.enabled() && client.player != null) {
+                    client.player.sendMessage(net.minecraft.text.Text.literal(
+                        "§b[BUSTPVP] §f" + russianName() + (enabled ? " §aвключён" : " §cвыключен")), false);
+                }
+            }
         }
 
         public void setEnabled(boolean value) { if (implemented) enabled = value; }
@@ -305,7 +314,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, true));
         MODULES.add(new ClientModule("ColorSettings", "Customize interface and module colors", Category.SETTINGS, false));
         MODULES.add(new ClientModule("MenuAnimations", "Configure menu animations", Category.SETTINGS, false));
-        MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, true));
         MODULES.add(new ClientModule("ConfigManager", "Save and load client configurations", Category.CONFIGS, true));
         MODULES.add(new ClientModule("Language", "Russian and English interface translations", Category.SETTINGS, false));
     }
