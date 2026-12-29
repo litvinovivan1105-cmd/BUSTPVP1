@@ -20,6 +20,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.slot.SlotActionType;
 
 public final class ModuleManager {
     public enum Category {
@@ -397,7 +398,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("SafeWalk", "Prevent walking off block edges", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("NoFall", "Reduce fall damage where supported by the server", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("AntiHunger", "Reduce unnecessary hunger use", Category.PLAYER, false));
-        MODULES.add(new ClientModule("AutoTotem", "Move a totem into the offhand when needed", Category.COMBAT, false));
+        MODULES.add(new ClientModule("AutoTotem", "Move a totem into the offhand when needed", Category.COMBAT, true));
         MODULES.add(new ClientModule("AutoPotion", "Use configured potions in suitable situations", Category.COMBAT, false));
         MODULES.add(new ClientModule("Velocity", "Configure client-side knockback presentation", Category.COMBAT, false));
         MODULES.add(new ClientModule("Hitbox", "Show configurable entity hitbox overlays", Category.VISUALS, false));
@@ -470,6 +471,23 @@ public final class ModuleManager {
             } else if (zoomApplied) {
                 client.options.getFov().setValue(previousFov);
                 zoomApplied = false;
+            }
+        }
+
+        ClientModule autoTotem = getModule("AutoTotem");
+        if (autoTotem != null && autoTotem.enabled() && client.player != null
+            && client.interactionManager != null && client.currentScreen == null
+            && !client.player.getOffHandStack().isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) {
+            int totemSlot = -1;
+            for (int slot = 0; slot < 36; slot++) {
+                if (client.player.getInventory().getStack(slot).isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) {
+                    totemSlot = slot < 9 ? 36 + slot : slot;
+                    break;
+                }
+            }
+            if (totemSlot >= 0) {
+                client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId,
+                    totemSlot, 40, SlotActionType.SWAP, client.player);
             }
         }
 
