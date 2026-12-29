@@ -115,6 +115,14 @@ public class ClickGui extends Screen {
             }
         }
 
+        int searchX = x + PANEL_WIDTH - 150;
+        if (mouseX >= searchX && mouseX <= x + PANEL_WIDTH - 16
+            && mouseY >= y + 38 && mouseY <= y + 57) {
+            searchFocused = true;
+            return true;
+        }
+        searchFocused = false;
+
         int contentX = x + SIDEBAR_WIDTH + 17;
         int moduleY = y + 69 - moduleScroll;
         for (ClientModule module : ModuleManager.inCategory(selectedCategory).stream()
@@ -132,6 +140,39 @@ public class ClickGui extends Screen {
         }
 
         return super.mouseClicked(click, doubled);
+    }
+
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (searchFocused && !Character.isISOControl(chr) && searchQuery.length() < 40) {
+            searchQuery += chr;
+            moduleScroll = 0;
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchFocused) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
+                searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
+                moduleScroll = 0;
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                if (!searchQuery.isEmpty()) searchQuery = "";
+                else searchFocused = false;
+                moduleScroll = 0;
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER) {
+                searchFocused = false;
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
