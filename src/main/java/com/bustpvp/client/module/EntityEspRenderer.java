@@ -44,7 +44,7 @@ public final class EntityEspRenderer {
         var matrices = context.matrices();
         if (consumers == null || matrices == null) return;
 
-        Vec3d camera = context.worldState().cameraRenderState().pos;
+        Vec3d camera = context.worldState().cameraRenderState.pos;
         VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
 
         for (Entity entity : client.world.getEntities()) {
