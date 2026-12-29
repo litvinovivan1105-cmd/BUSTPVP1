@@ -290,7 +290,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoReconnect", "Reconnect after disconnect", Category.PLAYER, false));
 
         // World
-        MODULES.add(new ClientModule("Waypoints", "Save and display world coordinates", Category.WORLD, false));
+        MODULES.add(new ClientModule("Waypoints", "Save and display world coordinates", Category.WORLD, true));
         MODULES.add(new ClientModule("OreESP", "Highlight nearby diamond, ancient debris, emerald, gold and iron ores", Category.WORLD, true));
         MODULES.add(new ClientModule("CaveESP", "Highlight cave spaces", Category.WORLD, false));
         MODULES.add(new ClientModule("ItemESP", "Highlight dropped items independently", Category.WORLD, true));
