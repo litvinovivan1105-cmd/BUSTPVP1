@@ -8,6 +8,7 @@ import com.bustpvp.client.module.WaypointManager;
 import com.bustpvp.client.module.ConfigManager;
 import com.bustpvp.client.module.AutoGGManager;
 import com.bustpvp.client.module.AutoFishManager;
+import com.bustpvp.client.module.AutoAcceptManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
@@ -42,6 +43,7 @@ public class BUSTPVPClient implements ClientModInitializer {
         ConfigManager.register();
         AutoGGManager.register();
         AutoFishManager.register();
+        AutoAcceptManager.register();
         loadCommands();
         BindManager.load();
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
