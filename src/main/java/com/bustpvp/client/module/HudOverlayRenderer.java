@@ -73,6 +73,32 @@ public final class HudOverlayRenderer {
                 draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
             }
 
+            ModuleManager.ClientModule radar = ModuleManager.getModule("PlayerRadar");
+            if (radar != null && radar.enabled() && client.world != null) {
+                var nearbyPlayers = client.world.getPlayers().stream()
+                    .filter(player -> player != client.player && player.isAlive())
+                    .filter(player -> client.player.distanceTo(player) <= 48.0F)
+                    .sorted((a, b) -> Double.compare(
+                        client.player.distanceTo(a), client.player.distanceTo(b)))
+                    .limit(8)
+                    .toList();
+                int radarX = 8;
+                int radarY = 36;
+                if (!nearbyPlayers.isEmpty()) {
+                    draw.fill(radarX - 4, radarY - 4, radarX + 154, radarY + nearbyPlayers.size() * 13 + 5,
+                        0xA8201E2B);
+                    draw.drawText(client.textRenderer, "Игроки рядом", radarX, radarY, 0xFFD9C7FF, true);
+                    radarY += 14;
+                    for (var player : nearbyPlayers) {
+                        String entry = player.getName().getString() + "  "
+                            + String.format(java.util.Locale.ROOT, "%.1f м",
+                                client.player.distanceTo(player));
+                        draw.drawText(client.textRenderer, entry, radarX, radarY, 0xFFFFFFFF, true);
+                        radarY += 13;
+                    }
+                }
+            }
+
             ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
             if (potionHud != null && potionHud.enabled() && !client.player.getStatusEffects().isEmpty()) {
                 int x = 8;
