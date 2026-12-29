@@ -1,3 +1,13 @@
 {
-  "key.pulse.menu": "Open Pulse menu"
+  "key.pulse.menu": "Open Pulse menu",
+  "key.pulse.command_slot_1": "Command slot 1",
+  "key.pulse.command_slot_2": "Command slot 2",
+  "key.pulse.command_slot_3": "Command slot 3",
+  "key.pulse.command_slot_4": "Command slot 4",
+  "key.pulse.command_slot_5": "Command slot 5",
+  "key.pulse.command_slot_6": "Command slot 6",
+  "key.pulse.command_slot_7": "Command slot 7",
+  "key.pulse.command_slot_8": "Command slot 8",
+  "key.pulse.command_slot_9": "Command slot 9",
+  "key.pulse.command_slot_10": "Command slot 10"
 }
