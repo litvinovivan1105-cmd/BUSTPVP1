@@ -118,6 +118,7 @@ public final class ModuleManager {
                 case "ShulkerPreview" -> "Просмотр шалкера";
                 case "ChunkBorders" -> "Границы чанков";
                 case "AutoGG" -> "Авто-GG";
+                case "AutoAccept" -> "Автопринятие";
                 case "AutoCommand" -> "Авто-команды";
                 case "ModuleSearch" -> "Поиск модулей";
                 case "ColorSettings" -> "Настройка цветов";
@@ -184,6 +185,7 @@ public final class ModuleManager {
                 case "ShulkerPreview" -> "Показывает содержимое шалкерового ящика.";
                 case "ChunkBorders" -> "Отображает границы чанков.";
                 case "AutoGG" -> "Отправляет заданное сообщение после матча.";
+                case "AutoAccept" -> "Автоматически принимает входящие запросы телепортации.";
                 case "AutoCommand" -> "Запускает заданные команды по нажатию клавиш.";
                 case "ModuleSearch" -> "Позволяет находить модули по названию.";
                 case "ColorSettings" -> "Позволяет менять цвета меню и модулей.";
@@ -308,6 +310,7 @@ public final class ModuleManager {
 
         // Misc
         MODULES.add(new ClientModule("AutoGG", "Send GG after a victory message", Category.MISC, true));
+        MODULES.add(new ClientModule("AutoAccept", "Automatically accept incoming teleport requests", Category.MISC, true));
         MODULES.add(new ClientModule("AutoCommand", "Configure ten command slots with .ac commands", Category.MISC, true));
 
         // Settings / interface
