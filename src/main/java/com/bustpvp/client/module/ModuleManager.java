@@ -275,7 +275,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Keystrokes", "Show pressed movement keys", Category.HUD, true));
         MODULES.add(new ClientModule("ArmorHUD", "Show equipped armor and durability", Category.HUD, true));
         MODULES.add(new ClientModule("TotemHUD", "Show totem count", Category.HUD, true));
-        MODULES.add(new ClientModule("PotionHUD", "Show active potion effects and timers", Category.HUD, false));
+        MODULES.add(new ClientModule("PotionHUD", "Show active potion effects and timers", Category.HUD, true));
         MODULES.add(new ClientModule("TargetHUD", "Show information about the current target", Category.HUD, true));
         MODULES.add(new ClientModule("PlayerRadar", "Radar for nearby players", Category.HUD, false));
         MODULES.add(new ClientModule("ArrayList", "List enabled modules on screen", Category.HUD, true));
