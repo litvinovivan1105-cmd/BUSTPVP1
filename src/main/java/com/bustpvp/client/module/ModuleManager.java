@@ -248,7 +248,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("TriggerBot", "Attack a player under the crosshair", Category.COMBAT, true));
         // Visuals — planned modules (shown as Coming soon until their rendering is implemented)
         MODULES.add(new ClientModule("ESPEntity", "Highlight players, mobs, animals, dropped items and projectiles; separate colors and range", Category.VISUALS, true));
-        MODULES.add(new ClientModule("StorageESP", "Highlight chests, barrels and shulker boxes", Category.VISUALS, false));
+        MODULES.add(new ClientModule("StorageESP", "Highlight nearby chests, ender chests and barrels", Category.VISUALS, true));
         MODULES.add(new ClientModule("BlockESP", "Highlight selected block types", Category.VISUALS, false));
         MODULES.add(new ClientModule("Tracers", "Draw lines to selected entities and dropped items", Category.VISUALS, false));
         MODULES.add(new ClientModule("Chams", "Colored entity model rendering", Category.VISUALS, false));
