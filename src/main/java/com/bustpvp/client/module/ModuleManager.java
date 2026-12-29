@@ -409,7 +409,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("PingHUD", "Display connection latency", Category.HUD, true));
         MODULES.add(new ClientModule("CompassHUD", "Display cardinal direction", Category.HUD, true));
         MODULES.add(new ClientModule("Speedometer", "Display current movement speed", Category.HUD, true));
-        MODULES.add(new ClientModule("AutoToolSwap", "Switch tools based on the targeted block", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoToolSwap", "Switch tools based on the targeted block", Category.PLAYER, true));
         MODULES.add(new ClientModule("ChestStealer", "Assist with transferring container contents", Category.PLAYER, false));
         MODULES.add(new ClientModule("FastPlace", "Adjust local block placement delay", Category.PLAYER, false));
         MODULES.add(new ClientModule("FastBreak", "Adjust local block breaking delay", Category.PLAYER, false));
@@ -474,7 +474,10 @@ public final class ModuleManager {
         }
 
         ClientModule autoTool = getModule("AutoTool");
-        if (autoTool != null && autoTool.enabled() && client.player != null
+        ClientModule autoToolSwap = getModule("AutoToolSwap");
+        boolean toolSwapEnabled = (autoTool != null && autoTool.enabled())
+            || (autoToolSwap != null && autoToolSwap.enabled());
+        if (toolSwapEnabled && client.player != null
             && client.world != null && client.options != null
             && client.options.attackKey.isPressed()
             && client.crosshairTarget instanceof BlockHitResult blockHit) {
