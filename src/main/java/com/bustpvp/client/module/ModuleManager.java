@@ -11,7 +11,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.EntityHitResult;
 
 public final class ModuleManager {
@@ -171,7 +171,7 @@ public final class ModuleManager {
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
                 && client.player != null && client.currentScreen == null;
-            boolean physicalForward = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+            boolean physicalForward = InputUtil.isKeyPressed(client.getWindow(),
                 client.options.forwardKey.getDefaultKey().getCode());
             client.options.forwardKey.setPressed(walking || physicalForward);
 
@@ -241,7 +241,7 @@ public final class ModuleManager {
         if (autoEat != null && autoEat.enabled() && client.player != null
             && client.options != null && client.currentScreen == null
             && client.player.getHungerManager().getFoodLevel() <= 16
-            && client.player.getMainHandStack().isFood()) {
+            && client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null) {
             client.options.useKey.setPressed(true);
         } else if (client.options != null) {
             boolean physicalUse = InputUtil.isKeyPressed(client.getWindow().getHandle(),
