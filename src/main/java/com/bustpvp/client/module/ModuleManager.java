@@ -295,7 +295,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("CaveESP", "Highlight cave spaces", Category.WORLD, false));
         MODULES.add(new ClientModule("ItemESP", "Highlight dropped items", Category.WORLD, false));
         MODULES.add(new ClientModule("ShulkerPreview", "Preview shulker box contents", Category.WORLD, false));
-        MODULES.add(new ClientModule("ChunkBorders", "Display chunk boundaries", Category.WORLD, false));
+        MODULES.add(new ClientModule("ChunkBorders", "Display chunk boundaries", Category.WORLD, true));
 
         // Misc
         MODULES.add(new ClientModule("AutoGG", "Send a configurable message after a match", Category.MISC, false));
