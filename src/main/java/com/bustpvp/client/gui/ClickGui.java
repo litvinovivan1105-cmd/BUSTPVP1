@@ -20,6 +20,7 @@ public class ClickGui extends Screen {
     private int moduleScroll;
     private String searchQuery = "";
     private boolean searchFocused;
+    private float animationProgress;
     private static final int ACCENT = 0xFF9B6CFF;
     private static final int TEXT = 0xFFF1EFF8;
     private static final int MUTED = 0xFF9995A8;
@@ -40,7 +41,10 @@ public class ClickGui extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
 
         int x = left();
-        int y = top();
+        boolean animate = ModuleManager.getModule("MenuAnimations") != null
+            && ModuleManager.getModule("MenuAnimations").enabled();
+        animationProgress = animate ? Math.min(1.0F, animationProgress + 0.12F) : 1.0F;
+        int y = top() + (animate ? Math.round((1.0F - animationProgress) * 14.0F) : 0);
 
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, PANEL);
         context.fill(x, y, x + SIDEBAR_WIDTH, y + PANEL_HEIGHT, SIDEBAR);
