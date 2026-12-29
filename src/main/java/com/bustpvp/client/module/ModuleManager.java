@@ -20,7 +20,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.screen.slot.SlotActionType;
 
 public final class ModuleManager {
@@ -514,8 +513,10 @@ public final class ModuleManager {
             // Fill empty armor slots without replacing currently equipped gear.
             for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
                 ItemStack stack = client.player.getInventory().getStack(inventorySlot);
-                if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem armor)) continue;
-                int armorSlot = switch (armor.getSlotType()) {
+                if (stack.isEmpty()) continue;
+                var equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+                if (equippable == null) continue;
+                int armorSlot = switch (equippable.slot()) {
                     case HEAD -> 5;
                     case CHEST -> 6;
                     case LEGS -> 7;
