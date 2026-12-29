@@ -11,7 +11,7 @@ public final class ModuleManager {
     public enum Category {
         COMBAT("Combat"), VISUALS("Visuals"), MOVEMENT("Movement"),
         PLAYER("Player"), HUD("HUD"), OPTIMIZATION("Optimization"),
-        WORLD("World"), MISC("Misc"), SETTINGS("Settings");
+        WORLD("World"), MISC("Misc"), CONFIGS("Configs"), SETTINGS("Settings");
 
         private final String title;
         Category(String title) { this.title = title; }
