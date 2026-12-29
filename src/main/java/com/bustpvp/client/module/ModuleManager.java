@@ -74,6 +74,7 @@ public final class ModuleManager {
                 case "AutoEat" -> "Авто-еда";
                 case "AntiAFK" -> "Анти-АФК";
                 case "KillAura" -> "Авто-атака";
+                case "KillEffect" -> "Эффект убийства";
                 case "TriggerBot" -> "Триггер-бот";
                 case "ESPEntity" -> "ESP сущностей";
                 case "StorageESP" -> "ESP хранилищ";
@@ -174,6 +175,7 @@ public final class ModuleManager {
                 case "AutoEat" -> "Использует еду из руки при низком голоде.";
                 case "AntiAFK" -> "Периодически прыгает, чтобы игрок не бездействовал.";
                 case "KillAura" -> "Автоматически атакует ближайших игроков.";
+                case "KillEffect" -> "Создаёт визуальные частицы при успешном попадании по цели.";
                 case "TriggerBot" -> "Атакует игрока, на которого направлен прицел.";
                 case "ESPEntity" -> "Подсвечивает игроков, мобов, животных, предметы и снаряды.";
                 case "StorageESP" -> "Подсвечивает сундуки, эндер-сундуки и бочки.";
@@ -321,6 +323,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoEat", "Use food from the main hand when hungry", Category.PLAYER, true));
         MODULES.add(new ClientModule("AntiAFK", "Periodically jump to prevent idle timeout", Category.MISC, true));
         MODULES.add(new ClientModule("KillAura", "Automatically attack nearby players", Category.COMBAT, true));
+        MODULES.add(new ClientModule("KillEffect", "Visual critical-hit particles on attack", Category.COMBAT, true));
         MODULES.add(new ClientModule("TriggerBot", "Attack a player under the crosshair", Category.COMBAT, true));
         // Visuals — planned modules (shown as Coming soon until their rendering is implemented)
         MODULES.add(new ClientModule("ESPEntity", "Highlight players, mobs, animals, dropped items and projectiles; separate colors and range", Category.VISUALS, true));
@@ -432,6 +435,22 @@ public final class ModuleManager {
 
     public static ClientModule getModule(String name) {
         return MODULES.stream().filter(module -> module.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+    }
+
+    private static void spawnKillEffect(MinecraftClient client, Entity target) {
+        ClientModule effect = getModule("KillEffect");
+        if (effect == null || !effect.enabled() || client.world == null) return;
+        var random = client.world.getRandom();
+        for (int i = 0; i < 10; i++) {
+            double x = target.getX() + (random.nextDouble() - 0.5) * target.getWidth();
+            double y = target.getBodyY(0.5) + random.nextDouble() * target.getHeight() * 0.5;
+            double z = target.getZ() + (random.nextDouble() - 0.5) * target.getWidth();
+            client.world.addParticle(net.minecraft.particle.ParticleTypes.CRIT,
+                x, y, z,
+                (random.nextDouble() - 0.5) * 0.12,
+                random.nextDouble() * 0.16,
+                (random.nextDouble() - 0.5) * 0.12);
+        }
     }
 
     public static void onClientTick(MinecraftClient client) {
@@ -566,6 +585,7 @@ public final class ModuleManager {
                     client.player.setPitch((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)));
                     if (client.player.getAttackCooldownProgress(0.0F) >= 1.0F) {
                         client.interactionManager.attackEntity(client.player, target);
+                        spawnKillEffect(client, target);
                         client.player.swingHand(Hand.MAIN_HAND);
                     }
                 }
@@ -578,6 +598,7 @@ public final class ModuleManager {
                     && !playerTarget.isDead() && !playerTarget.isSpectator()
                     && client.player.getAttackCooldownProgress(0.0F) >= 1.0F) {
                     client.interactionManager.attackEntity(client.player, playerTarget);
+                    spawnKillEffect(client, playerTarget);
                     client.player.swingHand(Hand.MAIN_HAND);
                 }
             }
