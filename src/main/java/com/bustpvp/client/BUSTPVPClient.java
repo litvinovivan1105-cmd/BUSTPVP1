@@ -30,6 +30,7 @@ public class BUSTPVPClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModuleManager.registerDefaults();
+        ModuleManager.loadStates();
         EntityEspRenderer.register();
         loadCommands();
         BindManager.load();
