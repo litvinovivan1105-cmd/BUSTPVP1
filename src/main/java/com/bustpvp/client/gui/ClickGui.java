@@ -23,7 +23,7 @@ public class ClickGui extends Screen {
     private static final int ENABLED = 0xFF7652C8;
 
     public ClickGui() {
-        super(Text.literal("Pulse"));
+        super(Text.literal("BUSTPVP"));
     }
 
     private int left() { return (width - PANEL_WIDTH) / 2; }
@@ -40,7 +40,7 @@ public class ClickGui extends Screen {
         context.fill(x, y, x + SIDEBAR_WIDTH, y + PANEL_HEIGHT, SIDEBAR);
         context.fill(x, y, x + PANEL_WIDTH, y + 3, ACCENT);
 
-        context.drawText(textRenderer, "PULSE", x + 15, y + 14, ACCENT, false);
+        context.drawText(textRenderer, "BUSTPVP", x + 15, y + 14, ACCENT, false);
         context.drawText(textRenderer, "CLIENT  0.1.0", x + 61, y + 15, MUTED, false);
 
         int categoryY = y + 43;
@@ -79,7 +79,7 @@ public class ClickGui extends Screen {
             }
         }
 
-        context.drawText(textRenderer, "Pulse is an independent client project", x + 13, y + PANEL_HEIGHT - 17, MUTED, false);
+        context.drawText(textRenderer, "BUSTPVP CLIENT", x + 13, y + PANEL_HEIGHT - 17, MUTED, false);
         super.render(context, mouseX, mouseY, delta);
     }
 
