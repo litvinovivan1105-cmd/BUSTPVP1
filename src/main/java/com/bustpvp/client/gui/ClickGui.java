@@ -1,91 +1,115 @@
-
 package com.bustpvp.client.gui;
 
+import com.bustpvp.client.module.ModuleManager;
+import com.bustpvp.client.module.ModuleManager.Category;
+import com.bustpvp.client.module.ModuleManager.ClientModule;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class ClickGui extends Screen {
+    private static final int PANEL_WIDTH = 390;
+    private static final int PANEL_HEIGHT = 250;
+    private static final int SIDEBAR_WIDTH = 112;
+
+    private Category selectedCategory = Category.COMBAT;
+    private static final int ACCENT = 0xFF9B6CFF;
+    private static final int TEXT = 0xFFF1EFF8;
+    private static final int MUTED = 0xFF9995A8;
+    private static final int PANEL = 0xF0181721;
+    private static final int SIDEBAR = 0xF0201E2B;
+    private static final int ROW = 0xFF292635;
+    private static final int ENABLED = 0xFF7652C8;
 
     public ClickGui() {
-        super(Text.literal("BUSTPVP"));
+        super(Text.literal("Pulse"));
     }
+
+    private int left() { return (width - PANEL_WIDTH) / 2; }
+    private int top() { return (height - PANEL_HEIGHT) / 2; }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        renderBackground(context, mouseX, mouseY, delta);
 
-        int centerX = this.width / 2;
-        int centerY = this.height / 2;
+        int x = left();
+        int y = top();
 
-        int background = 0xEE101018;
-        int panel = 0xFF191923;
-        int accent = 0xFF8B5CFF;
-        int white = 0xFFFFFFFF;
+        context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, PANEL);
+        context.fill(x, y, x + SIDEBAR_WIDTH, y + PANEL_HEIGHT, SIDEBAR);
+        context.fill(x, y, x + PANEL_WIDTH, y + 3, ACCENT);
 
-        context.fill(
-            centerX - 180, centerY - 120,
-            centerX + 180, centerY + 120,
-            background
-        );
+        context.drawText(textRenderer, "PULSE", x + 15, y + 14, ACCENT, false);
+        context.drawText(textRenderer, "CLIENT  0.1.0", x + 61, y + 15, MUTED, false);
 
-        context.fill(
-            centerX - 180, centerY - 120,
-            centerX - 65, centerY + 120,
-            panel
-        );
-
-        context.drawText(
-            this.textRenderer,
-            "BUSTPVP",
-            centerX - 165,
-            centerY - 100,
-            accent,
-            false
-        );
-
-        String[] categories = {
-            "Combat",
-            "Visuals",
-            "Movement",
-            "Player",
-            "HUD",
-            "Optimization",
-            "World",
-            "Misc",
-            "Settings"
-        };
-
-        for (int i = 0; i < categories.length; i++) {
-            context.drawText(
-                this.textRenderer,
-                categories[i],
-                centerX - 155,
-                centerY - 65 + i * 20,
-                white,
-                false
-            );
+        int categoryY = y + 43;
+        for (Category category : Category.values()) {
+            boolean active = category == selectedCategory;
+            int itemY = categoryY;
+            if (active) {
+                context.fill(x + 9, itemY - 4, x + SIDEBAR_WIDTH - 9, itemY + 14, 0xFF393047);
+                context.fill(x + 9, itemY - 4, x + 12, itemY + 14, ACCENT);
+            }
+            context.drawText(textRenderer, category.title(), x + 19, itemY, active ? TEXT : MUTED, false);
+            categoryY += 21;
         }
 
-        context.drawText(
-            this.textRenderer,
-            "Welcome to BUSTPVP",
-            centerX - 45,
-            centerY - 90,
-            accent,
-            false
-        );
+        int contentX = x + SIDEBAR_WIDTH + 17;
+        context.drawText(textRenderer, selectedCategory.title(), contentX, y + 43, TEXT, false);
+        context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", x + PANEL_WIDTH - 169, y + 15, MUTED, false);
 
-        context.drawText(
-            this.textRenderer,
-            "Minecraft 1.21.11",
-            centerX - 45,
-            centerY - 70,
-            white,
-            false
-        );
+        int moduleY = y + 69;
+        var modules = ModuleManager.inCategory(selectedCategory);
+        if (modules.isEmpty()) {
+            context.drawText(textRenderer, "No modules in this category yet.", contentX, moduleY + 7, MUTED, false);
+        } else {
+            for (ClientModule module : modules) {
+                int rowTop = moduleY - 5;
+                context.fill(contentX, rowTop, x + PANEL_WIDTH - 16, rowTop + 34, ROW);
+                context.drawText(textRenderer, module.name(), contentX + 9, rowTop + 6, TEXT, false);
+                context.drawText(textRenderer, module.implemented() ? module.description() : "Coming soon", contentX + 9, rowTop + 19, MUTED, false);
 
+                int toggleX = x + PANEL_WIDTH - 49;
+                int toggleColor = module.enabled() ? ENABLED : 0xFF454252;
+                context.fill(toggleX, rowTop + 10, toggleX + 25, rowTop + 23, toggleColor);
+                int knobX = module.enabled() ? toggleX + 14 : toggleX + 2;
+                context.fill(knobX, rowTop + 12, knobX + 9, rowTop + 21, 0xFFFFFFFF);
+                moduleY += 40;
+            }
+        }
+
+        context.drawText(textRenderer, "Pulse is an independent client project", x + 13, y + PANEL_HEIGHT - 17, MUTED, false);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+
+        int x = left();
+        int y = top();
+
+        if (mouseX >= x && mouseX <= x + SIDEBAR_WIDTH && mouseY >= y + 39 && mouseY <= y + 39 + Category.values().length * 21) {
+            int index = (int) ((mouseY - (y + 39)) / 21);
+            if (index >= 0 && index < Category.values().length) {
+                selectedCategory = Category.values()[index];
+                return true;
+            }
+        }
+
+        int contentX = x + SIDEBAR_WIDTH + 17;
+        int moduleY = y + 69;
+        for (ClientModule module : ModuleManager.inCategory(selectedCategory)) {
+            int rowTop = moduleY - 5;
+            if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
+                && mouseY >= rowTop && mouseY <= rowTop + 34) {
+                module.toggle();
+                return true;
+            }
+            moduleY += 40;
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
