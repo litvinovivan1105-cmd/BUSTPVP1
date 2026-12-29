@@ -9,9 +9,9 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class ClickGui extends Screen {
-    private static final int PANEL_WIDTH = 390;
-    private static final int PANEL_HEIGHT = 250;
-    private static final int SIDEBAR_WIDTH = 112;
+    private static final int PANEL_WIDTH = 470;
+    private static final int PANEL_HEIGHT = 420;
+    private static final int SIDEBAR_WIDTH = 126;
 
     private Category selectedCategory = Category.COMBAT;
     private static final int ACCENT = 0xFF9B6CFF;
@@ -41,7 +41,7 @@ public class ClickGui extends Screen {
         context.fill(x, y, x + PANEL_WIDTH, y + 3, ACCENT);
 
         context.drawText(textRenderer, "BUSTPVP", x + 15, y + 14, ACCENT, false);
-        context.drawText(textRenderer, "CLIENT  0.1.0", x + 61, y + 15, MUTED, false);
+        context.drawText(textRenderer, "CLIENT  0.1.0", x + 93, y + 15, MUTED, false);
 
         int categoryY = y + 43;
         for (Category category : Category.values()) {
@@ -57,7 +57,7 @@ public class ClickGui extends Screen {
 
         int contentX = x + SIDEBAR_WIDTH + 17;
         context.drawText(textRenderer, selectedCategory.title(), contentX, y + 43, TEXT, false);
-        context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", x + PANEL_WIDTH - 169, y + 15, MUTED, false);
+        context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", x + PANEL_WIDTH - 184, y + 15, MUTED, false);
 
         int moduleY = y + 69;
         var modules = ModuleManager.inCategory(selectedCategory);
