@@ -142,7 +142,6 @@ public final class ModuleManager {
                 case "Hitbox" -> "Хитбоксы";
                 case "NameTags" -> "Имена над сущностями";
                 case "ItemPhysics" -> "Физика предметов";
-                case "Hitbox" -> "Хитбоксы";
                 case "AutoToolTip" -> "Подсказка предмета";
                 case "ClockHUD" -> "Часы";
                 case "CoordinatesHUD" -> "Координаты";
@@ -161,7 +160,6 @@ public final class ModuleManager {
                 case "SoundESP" -> "Звуковой ESP";
                 case "FriendList" -> "Список друзей";
                 case "EnemyList" -> "Список противников";
-                case "AutoToolTip" -> "Расширенные подсказки";
                 default -> name;
             };
         }
@@ -241,7 +239,6 @@ public final class ModuleManager {
                 case "AutoTotem" -> "Перекладывает тотем во вторую руку при заданных условиях.";
                 case "AutoPotion" -> "Использует выбранные зелья по настройкам.";
                 case "Velocity" -> "Настройки отображения и обработки отбрасывания.";
-                case "Hitbox" -> "Показывает границы хитбоксов сущностей.";
                 case "NameTags" -> "Улучшает подписи над сущностями.";
                 case "ItemPhysics" -> "Меняет визуальное поведение выброшенных предметов.";
                 case "ClockHUD" -> "Показывает игровые часы.";
@@ -261,7 +258,6 @@ public final class ModuleManager {
                 case "SoundESP" -> "Показывает направление выбранных звуков.";
                 case "FriendList" -> "Хранит список доверенных игроков.";
                 case "EnemyList" -> "Хранит список отмеченных игроков.";
-                case "AutoToolTip" -> "Добавляет сведения в подсказки предметов.";
                 default -> description;
             };
         }
