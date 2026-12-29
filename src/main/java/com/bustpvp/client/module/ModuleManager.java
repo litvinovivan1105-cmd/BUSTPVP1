@@ -20,6 +20,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.screen.slot.SlotActionType;
 
 public final class ModuleManager {
@@ -209,7 +210,7 @@ public final class ModuleManager {
                 case "ArrayList" -> "Показывает список включённых модулей.";
                 case "Watermark" -> "Отображает логотип BUSTPVP на экране.";
                 case "AutoTool" -> "Выбирает подходящий инструмент для добычи блока.";
-                case "AutoArmor" -> "Автоматически надевает более прочную броню.";
+                case "AutoArmor" -> "Автоматически надевает броню в пустые слоты, не снимая уже надетую.";
                 case "AutoFish" -> "Следит за поплавком, подсечкой и повторным забросом удочки.";
                 case "InventoryCleaner" -> "Помогает убирать ненужные предметы из инвентаря.";
                 case "InventoryMove" -> "Позволяет двигаться, когда открыт инвентарь.";
@@ -362,7 +363,7 @@ public final class ModuleManager {
 
         // Player
         MODULES.add(new ClientModule("AutoTool", "Automatically select a suitable tool", Category.PLAYER, true));
-        MODULES.add(new ClientModule("AutoArmor", "Automatically equip better armor", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoArmor", "Automatically fill empty armor slots from inventory", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoFish", "Automatically reel in caught fish and cast again", Category.PLAYER, true));
         MODULES.add(new ClientModule("InventoryCleaner", "Sort and clean unwanted inventory items", Category.PLAYER, false));
         MODULES.add(new ClientModule("InventoryMove", "Allow movement while inventory screens are open", Category.PLAYER, false));
@@ -505,6 +506,32 @@ public final class ModuleManager {
             if (totemSlot >= 0) {
                 client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId,
                     totemSlot, 40, SlotActionType.SWAP, client.player);
+            }
+        }
+
+        ClientModule autoArmor = getModule("AutoArmor");
+        if (autoArmor != null && autoArmor.enabled() && client.player != null
+            && client.interactionManager != null && client.currentScreen == null) {
+            // Fill empty armor slots without replacing currently equipped gear.
+            for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
+                ItemStack stack = client.player.getInventory().getStack(inventorySlot);
+                if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem armor)) continue;
+                int armorSlot = switch (armor.getSlotType()) {
+                    case HEAD -> 5;
+                    case CHEST -> 6;
+                    case LEGS -> 7;
+                    case FEET -> 8;
+                    default -> -1;
+                };
+                if (armorSlot < 0 || !client.player.playerScreenHandler.getSlot(armorSlot).getStack().isEmpty()) continue;
+                int handlerSlot = inventorySlot < 9 ? 36 + inventorySlot : inventorySlot;
+                client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId,
+                    handlerSlot, 0, SlotActionType.PICKUP, client.player);
+                client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId,
+                    armorSlot, 0, SlotActionType.PICKUP, client.player);
+                client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId,
+                    handlerSlot, 0, SlotActionType.PICKUP, client.player);
+                break;
             }
         }
 
