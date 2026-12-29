@@ -6,6 +6,13 @@ import java.util.List;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.util.hit.EntityHitResult;
 
 public final class ModuleManager {
     public enum Category {
@@ -60,6 +67,8 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoJump", "Jump automatically while moving", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("AutoEat", "Use food from the main hand when hungry", Category.PLAYER, true));
         MODULES.add(new ClientModule("AntiAFK", "Periodically jump to prevent idle timeout", Category.MISC, true));
+        MODULES.add(new ClientModule("KillAura", "Automatically attack nearby players", Category.COMBAT, true));
+        MODULES.add(new ClientModule("TriggerBot", "Attack a player under the crosshair", Category.COMBAT, true));
     }
 
     public static List<ClientModule> all() {
@@ -94,6 +103,8 @@ public final class ModuleManager {
         ClientModule autoRespawn = getModule("AutoRespawn");
         ClientModule autoEat = getModule("AutoEat");
         ClientModule antiAfk = getModule("AntiAFK");
+        ClientModule killAura = getModule("KillAura");
+        ClientModule triggerBot = getModule("TriggerBot");
 
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
@@ -124,6 +135,43 @@ public final class ModuleManager {
                     && client.player.forwardSpeed > 0.0F && !client.player.isSneaking();
                 if (toggleSprint != null && toggleSprint.enabled()) {
                     client.options.sprintKey.setPressed(sprint);
+                }
+            }
+        }
+
+        if (client.player != null && client.world != null && client.interactionManager != null
+            && client.currentScreen == null) {
+            if (killAura != null && killAura.enabled()) {
+                PlayerEntity target = null;
+                double bestDistance = 4.0;
+                for (PlayerEntity candidate : client.world.getPlayers()) {
+                    if (candidate == client.player || candidate.isDead() || candidate.isSpectator()) continue;
+                    double distance = client.player.distanceTo(candidate);
+                    if (distance <= bestDistance) {
+                        bestDistance = distance;
+                        target = candidate;
+                    }
+                }
+                if (target != null) {
+                    Vec3d delta = target.getEyePos().subtract(client.player.getEyePos());
+                    double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                    client.player.setYaw((float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0));
+                    client.player.setPitch((float) -Math.toDegrees(Math.atan2(delta.y, horizontal)));
+                    if (client.player.getAttackCooldownProgress(0.0F) >= 1.0F) {
+                        client.interactionManager.attackEntity(client.player, target);
+                        client.player.swingHand(Hand.MAIN_HAND);
+                    }
+                }
+            }
+
+            if (triggerBot != null && triggerBot.enabled()
+                && client.crosshairTarget instanceof EntityHitResult hit) {
+                Entity target = hit.getEntity();
+                if (target instanceof PlayerEntity playerTarget && playerTarget != client.player
+                    && !playerTarget.isDead() && !playerTarget.isSpectator()
+                    && client.player.getAttackCooldownProgress(0.0F) >= 1.0F) {
+                    client.interactionManager.attackEntity(client.player, playerTarget);
+                    client.player.swingHand(Hand.MAIN_HAND);
                 }
             }
         }
