@@ -52,7 +52,7 @@ public class ClickGui extends Screen {
                 context.fill(x + 9, itemY - 4, x + SIDEBAR_WIDTH - 9, itemY + 14, 0xFF393047);
                 context.fill(x + 9, itemY - 4, x + 12, itemY + 14, ACCENT);
             }
-            context.drawText(textRenderer, category.title(), x + 19, itemY, active ? TEXT : MUTED, false);
+            context.drawText(textRenderer, category.russianTitle(), x + 19, itemY, active ? TEXT : MUTED, false);
             categoryY += 21;
         }
 
@@ -69,8 +69,8 @@ public class ClickGui extends Screen {
             for (ClientModule module : modules) {
                 int rowTop = moduleY - 5;
                 context.fill(contentX, rowTop, x + PANEL_WIDTH - 16, rowTop + 34, ROW);
-                context.drawText(textRenderer, module.name(), contentX + 9, rowTop + 6, TEXT, false);
-                context.drawText(textRenderer, module.implemented() ? module.description() : "Coming soon", contentX + 9, rowTop + 19, MUTED, false);
+                context.drawText(textRenderer, module.russianName(), contentX + 9, rowTop + 6, TEXT, false);
+                context.drawText(textRenderer, module.implemented() ? module.russianDescription() : "Скоро", contentX + 9, rowTop + 19, MUTED, false);
 
                 int toggleX = x + PANEL_WIDTH - 49;
                 int toggleColor = module.enabled() ? ENABLED : 0xFF454252;
