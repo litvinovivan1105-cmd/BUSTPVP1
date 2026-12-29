@@ -9,6 +9,10 @@ base {
     archivesName = 'BUSTPVP'
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
 repositories {
     mavenCentral()
 }
