@@ -1,0 +1,46 @@
+package com.bustpvp.client.module;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
+
+public final class AutoFishManager {
+    private static int recastDelay;
+    private static boolean waitingToRecast;
+
+    private AutoFishManager() {}
+
+    public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(AutoFishManager::tick);
+    }
+
+    private static void tick(MinecraftClient client) {
+        var module = ModuleManager.getModule("AutoFish");
+        if (module == null || !module.enabled() || client.player == null
+            || client.interactionManager == null || client.currentScreen != null) {
+            waitingToRecast = false;
+            recastDelay = 0;
+            return;
+        }
+
+        if (!client.player.getMainHandStack().isOf(Items.FISHING_ROD)) return;
+
+        var hook = client.player.fishHook;
+        if (hook != null && hook.caughtFish() && !waitingToRecast) {
+            client.interactionManager.interactItem(client.player, Hand.MAIN_HAND);
+            waitingToRecast = true;
+            recastDelay = 20;
+            return;
+        }
+
+        if (hook == null && waitingToRecast) {
+            if (recastDelay > 0) {
+                recastDelay--;
+            } else {
+                client.interactionManager.interactItem(client.player, Hand.MAIN_HAND);
+                waitingToRecast = false;
+            }
+        }
+    }
+}
