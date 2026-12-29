@@ -389,7 +389,7 @@ public final class ModuleManager {
 
         // Extended module pack — visible in ClickGUI, implementation is explicitly marked as planned.
         MODULES.add(new ClientModule("NoWeather", "Hide rain, snow and thunder visuals locally", Category.VISUALS, false));
-        MODULES.add(new ClientModule("PlayerArrows", "Show directional arrows to players within 128 blocks", Category.HUD, false));
+        MODULES.add(new ClientModule("PlayerArrows", "Show directional arrows to players within 128 blocks", Category.HUD, true));
         MODULES.add(new ClientModule("AutoSprint", "Automatically sprint while moving", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("NoSlow", "Reduce movement slowdown from selected actions", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("Step", "Adjust step height for easier climbing", Category.MOVEMENT, false));
@@ -403,12 +403,12 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Hitbox", "Show configurable entity hitbox overlays", Category.VISUALS, false));
         MODULES.add(new ClientModule("NameTags", "Enhanced entity name labels", Category.VISUALS, false));
         MODULES.add(new ClientModule("ItemPhysics", "Enhanced dropped-item presentation", Category.VISUALS, false));
-        MODULES.add(new ClientModule("ClockHUD", "Display an in-game clock", Category.HUD, false));
-        MODULES.add(new ClientModule("CoordinatesHUD", "Display player coordinates and direction", Category.HUD, false));
-        MODULES.add(new ClientModule("FPSHUD", "Display current frames per second", Category.HUD, false));
-        MODULES.add(new ClientModule("PingHUD", "Display connection latency", Category.HUD, false));
-        MODULES.add(new ClientModule("CompassHUD", "Display cardinal direction", Category.HUD, false));
-        MODULES.add(new ClientModule("Speedometer", "Display current movement speed", Category.HUD, false));
+        MODULES.add(new ClientModule("ClockHUD", "Display an in-game clock", Category.HUD, true));
+        MODULES.add(new ClientModule("CoordinatesHUD", "Display player coordinates and direction", Category.HUD, true));
+        MODULES.add(new ClientModule("FPSHUD", "Display current frames per second", Category.HUD, true));
+        MODULES.add(new ClientModule("PingHUD", "Display connection latency", Category.HUD, true));
+        MODULES.add(new ClientModule("CompassHUD", "Display cardinal direction", Category.HUD, true));
+        MODULES.add(new ClientModule("Speedometer", "Display current movement speed", Category.HUD, true));
         MODULES.add(new ClientModule("AutoToolSwap", "Switch tools based on the targeted block", Category.PLAYER, false));
         MODULES.add(new ClientModule("ChestStealer", "Assist with transferring container contents", Category.PLAYER, false));
         MODULES.add(new ClientModule("FastPlace", "Adjust local block placement delay", Category.PLAYER, false));
