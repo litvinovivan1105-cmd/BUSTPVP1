@@ -7,6 +7,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public class ClickGui extends Screen {
     private static final int PANEL_WIDTH = 470;
@@ -15,6 +16,8 @@ public class ClickGui extends Screen {
 
     private Category selectedCategory = Category.COMBAT;
     private int moduleScroll;
+    private String searchQuery = "";
+    private boolean searchFocused;
     private static final int ACCENT = 0xFF9B6CFF;
     private static final int TEXT = 0xFFF1EFF8;
     private static final int MUTED = 0xFF9995A8;
@@ -58,10 +61,18 @@ public class ClickGui extends Screen {
 
         int contentX = x + SIDEBAR_WIDTH + 17;
         context.drawText(textRenderer, selectedCategory.title(), contentX, y + 43, TEXT, false);
+        int searchX = x + PANEL_WIDTH - 150;
+        context.fill(searchX, y + 38, x + PANEL_WIDTH - 16, y + 57, searchFocused ? 0xFF40364F : ROW);
+        context.drawText(textRenderer, searchQuery.isEmpty() ? "Поиск модулей..." : searchQuery,
+            searchX + 6, y + 44, searchQuery.isEmpty() ? MUTED : TEXT, false);
         context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", x + PANEL_WIDTH - 184, y + 15, MUTED, false);
 
         int moduleY = y + 69 - moduleScroll;
-        var modules = ModuleManager.inCategory(selectedCategory);
+        var modules = ModuleManager.inCategory(selectedCategory).stream()
+            .filter(module -> searchQuery.isEmpty()
+                || module.name().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT))
+                || module.russianName().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT)))
+            .toList();
         context.enableScissor(contentX, y + 64, x + PANEL_WIDTH - 16, y + PANEL_HEIGHT - 25);
         if (modules.isEmpty()) {
             context.drawText(textRenderer, "No modules in this category yet.", contentX, moduleY + 7, MUTED, false);
@@ -106,7 +117,11 @@ public class ClickGui extends Screen {
 
         int contentX = x + SIDEBAR_WIDTH + 17;
         int moduleY = y + 69 - moduleScroll;
-        for (ClientModule module : ModuleManager.inCategory(selectedCategory)) {
+        for (ClientModule module : ModuleManager.inCategory(selectedCategory).stream()
+            .filter(module -> searchQuery.isEmpty()
+                || module.name().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT))
+                || module.russianName().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT)))
+            .toList()) {
             int rowTop = moduleY - 5;
             if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
                 && mouseY >= rowTop && mouseY <= rowTop + 34) {
@@ -127,7 +142,11 @@ public class ClickGui extends Screen {
         if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
             && mouseY >= y + 64 && mouseY <= y + PANEL_HEIGHT - 25) {
             int visibleHeight = PANEL_HEIGHT - 64 - 25;
-            int contentHeight = ModuleManager.inCategory(selectedCategory).size() * 40;
+            int contentHeight = (int) ModuleManager.inCategory(selectedCategory).stream()
+                .filter(module -> searchQuery.isEmpty()
+                    || module.name().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT))
+                    || module.russianName().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT)))
+                .count() * 40;
             int maxScroll = Math.max(0, contentHeight - visibleHeight);
             moduleScroll = Math.max(0, Math.min(maxScroll, moduleScroll - (int) (verticalAmount * 40)));
             return true;
