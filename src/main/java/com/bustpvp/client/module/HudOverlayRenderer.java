@@ -227,6 +227,22 @@ public final class HudOverlayRenderer {
                 draw.drawText(client.textRenderer, "Totems: " + count, 8,
                     client.getWindow().getScaledHeight() - 18, 0xFFFFD56A, true);
             }
+
+            ModuleManager.ClientModule toolTip = ModuleManager.getModule("AutoToolTip");
+            ItemStack heldStack = client.player.getMainHandStack();
+            if (toolTip != null && toolTip.enabled() && !heldStack.isEmpty()) {
+                String details = heldStack.getName().getString() + " x" + heldStack.getCount();
+                if (heldStack.getMaxDamage() > 0) {
+                    int durability = (heldStack.getMaxDamage() - heldStack.getDamage()) * 100
+                        / heldStack.getMaxDamage();
+                    details += "  Прочность: " + durability + "%";
+                }
+                int width = client.textRenderer.getWidth(details);
+                int x = (client.getWindow().getScaledWidth() - width) / 2;
+                int y = client.getWindow().getScaledHeight() - 42;
+                draw.fill(x - 5, y - 3, x + width + 5, y + 11, 0xA8201E2B);
+                draw.drawText(client.textRenderer, details, x, y, 0xFFFFFFFF, true);
+            }
         });
     }
 
