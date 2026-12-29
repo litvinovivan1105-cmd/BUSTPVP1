@@ -175,7 +175,7 @@ public final class ModuleManager {
                 client.options.forwardKey.getDefaultKey().getCode());
             client.options.forwardKey.setPressed(walking || physicalForward);
 
-            boolean physicalJump = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+            boolean physicalJump = InputUtil.isKeyPressed(client.getWindow(),
                 client.options.jumpKey.getDefaultKey().getCode());
             boolean jumping = autoJump != null && autoJump.enabled()
                 && client.player != null && client.currentScreen == null && client.player.isOnGround();
@@ -244,7 +244,7 @@ public final class ModuleManager {
             && client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null) {
             client.options.useKey.setPressed(true);
         } else if (client.options != null) {
-            boolean physicalUse = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+            boolean physicalUse = InputUtil.isKeyPressed(client.getWindow(),
                 client.options.useKey.getDefaultKey().getCode());
             client.options.useKey.setPressed(physicalUse);
         }
