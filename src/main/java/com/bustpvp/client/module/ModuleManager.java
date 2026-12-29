@@ -53,6 +53,8 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Fullbright", "Maximum world brightness", Category.VISUALS, true));
         MODULES.add(new ClientModule("ToggleSprint", "Automatically sprint while moving forward", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("CommandSlots", "10 customizable command hotkeys", Category.MISC, true));
+        MODULES.add(new ClientModule("AutoRespawn", "Automatically respawn after death", Category.PLAYER, true));
+        MODULES.add(new ClientModule("AutoWalk", "Hold forward automatically", Category.MOVEMENT, true));
     }
 
     public static List<ClientModule> all() {
@@ -82,12 +84,27 @@ public final class ModuleManager {
         }
 
         ClientModule toggleSprint = getModule("ToggleSprint");
-        if (client.options != null && client.player != null) {
-            boolean sprint = toggleSprint != null && toggleSprint.enabled()
-                && client.player.forwardSpeed > 0.0F && !client.player.isSneaking();
-            client.options.sprintKey.setPressed(sprint);
-        } else if (client.options != null && (toggleSprint == null || !toggleSprint.enabled())) {
-            client.options.sprintKey.setPressed(false);
+        ClientModule autoWalk = getModule("AutoWalk");
+        ClientModule autoRespawn = getModule("AutoRespawn");
+
+        if (client.options != null) {
+            boolean walking = autoWalk != null && autoWalk.enabled()
+                && client.player != null && client.currentScreen == null;
+            client.options.forwardKey.setPressed(walking ||
+                (client.player != null && client.options.forwardKey.isPressed()));
+
+            if (client.player != null) {
+                boolean sprint = toggleSprint != null && toggleSprint.enabled()
+                    && client.player.forwardSpeed > 0.0F && !client.player.isSneaking();
+                if (toggleSprint != null && toggleSprint.enabled()) {
+                    client.options.sprintKey.setPressed(sprint);
+                }
+            }
+        }
+
+        if (autoRespawn != null && autoRespawn.enabled() && client.player != null
+            && client.player.isDead() && client.currentScreen == null) {
+            client.player.requestRespawn();
         }
     }
 }
