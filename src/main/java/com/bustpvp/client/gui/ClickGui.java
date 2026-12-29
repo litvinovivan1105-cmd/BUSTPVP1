@@ -14,6 +14,7 @@ public class ClickGui extends Screen {
     private static final int SIDEBAR_WIDTH = 126;
 
     private Category selectedCategory = Category.COMBAT;
+    private int moduleScroll;
     private static final int ACCENT = 0xFF9B6CFF;
     private static final int TEXT = 0xFFF1EFF8;
     private static final int MUTED = 0xFF9995A8;
@@ -59,8 +60,9 @@ public class ClickGui extends Screen {
         context.drawText(textRenderer, selectedCategory.title(), contentX, y + 43, TEXT, false);
         context.drawText(textRenderer, "RIGHT SHIFT  •  OPEN / CLOSE", x + PANEL_WIDTH - 184, y + 15, MUTED, false);
 
-        int moduleY = y + 69;
+        int moduleY = y + 69 - moduleScroll;
         var modules = ModuleManager.inCategory(selectedCategory);
+        context.enableScissor(contentX, y + 64, x + PANEL_WIDTH - 16, y + PANEL_HEIGHT - 25);
         if (modules.isEmpty()) {
             context.drawText(textRenderer, "No modules in this category yet.", contentX, moduleY + 7, MUTED, false);
         } else {
@@ -78,6 +80,7 @@ public class ClickGui extends Screen {
                 moduleY += 40;
             }
         }
+        context.disableScissor();
 
         context.drawText(textRenderer, "BUSTPVP CLIENT", x + 13, y + PANEL_HEIGHT - 17, MUTED, false);
         super.render(context, mouseX, mouseY, delta);
@@ -96,12 +99,13 @@ public class ClickGui extends Screen {
             int index = (int) ((mouseY - (y + 39)) / 21);
             if (index >= 0 && index < Category.values().length) {
                 selectedCategory = Category.values()[index];
+                moduleScroll = 0;
                 return true;
             }
         }
 
         int contentX = x + SIDEBAR_WIDTH + 17;
-        int moduleY = y + 69;
+        int moduleY = y + 69 - moduleScroll;
         for (ClientModule module : ModuleManager.inCategory(selectedCategory)) {
             int rowTop = moduleY - 5;
             if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
@@ -113,6 +117,22 @@ public class ClickGui extends Screen {
         }
 
         return super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int x = left();
+        int y = top();
+        int contentX = x + SIDEBAR_WIDTH + 17;
+        if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
+            && mouseY >= y + 64 && mouseY <= y + PANEL_HEIGHT - 25) {
+            int visibleHeight = PANEL_HEIGHT - 64 - 25;
+            int contentHeight = ModuleManager.inCategory(selectedCategory).size() * 40;
+            int maxScroll = Math.max(0, contentHeight - visibleHeight);
+            moduleScroll = Math.max(0, Math.min(maxScroll, moduleScroll - (int) (verticalAmount * 40)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
