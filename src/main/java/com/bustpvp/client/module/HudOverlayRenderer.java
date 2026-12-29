@@ -73,6 +73,24 @@ public final class HudOverlayRenderer {
                 draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
             }
 
+            ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
+            if (potionHud != null && potionHud.enabled() && !client.player.getStatusEffects().isEmpty()) {
+                int x = 8;
+                int y = client.getWindow().getScaledHeight() - 92;
+                for (var effect : client.player.getStatusEffects()) {
+                    String effectName = effect.getEffectType().value().getName().getString();
+                    if (effect.getAmplifier() > 0) effectName += " " + (effect.getAmplifier() + 1);
+                    int totalSeconds = Math.max(0, effect.getDuration()) / 20;
+                    String duration = String.format(java.util.Locale.ROOT, "%d:%02d",
+                        totalSeconds / 60, totalSeconds % 60);
+                    String label = effectName + "  " + duration;
+                    int width = client.textRenderer.getWidth(label);
+                    draw.fill(x - 4, y - 2, x + width + 5, y + 12, 0xA8201E2B);
+                    draw.drawText(client.textRenderer, label, x, y, 0xFFD9C7FF, true);
+                    y -= 14;
+                }
+            }
+
             ModuleManager.ClientModule armor = ModuleManager.getModule("ArmorHUD");
             if (armor != null && armor.enabled()) {
                 int y = client.getWindow().getScaledHeight() - 76;
