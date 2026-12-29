@@ -2,11 +2,11 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
-version = '1.0.0'
-group = 'com.bustpvp'
+version = '0.1.0'
+group = 'com.pulse'
 
 base {
-    archivesName = 'BUSTPVP'
+    archivesName = 'Pulse'
 }
 
 tasks.withType(JavaCompile).configureEach {
