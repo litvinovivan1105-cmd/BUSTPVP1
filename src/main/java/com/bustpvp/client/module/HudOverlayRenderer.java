@@ -32,13 +32,13 @@ public final class HudOverlayRenderer {
                     .filter(ModuleManager.ClientModule::enabled)
                     .filter(m -> !m.name().equals("ArrayList"))
                     .sorted((a, b) -> Integer.compare(
-                        client.textRenderer.getWidth(b.name()), client.textRenderer.getWidth(a.name())))
+                        client.textRenderer.getWidth(b.russianName()), client.textRenderer.getWidth(a.russianName())))
                     .toList();
                 for (var module : active) {
-                    int width = client.textRenderer.getWidth(module.name());
+                    int width = client.textRenderer.getWidth(module.russianName());
                     draw.fill(client.getWindow().getScaledWidth() - width - 16, y - 2,
                         client.getWindow().getScaledWidth() - 7, y + 11, 0xA8201E2B);
-                    draw.drawText(client.textRenderer, module.name(),
+                    draw.drawText(client.textRenderer, module.russianName(),
                         client.getWindow().getScaledWidth() - width - 12, y, 0xFFBFA0FF, true);
                     y += 13;
                 }
