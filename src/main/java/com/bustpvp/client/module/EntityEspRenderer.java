@@ -28,6 +28,10 @@ public final class EntityEspRenderer {
     private static BlockPos cachedOreCenter;
     private static List<BlockPos> cachedOres = List.of();
     private static int oreScanCooldown;
+    private static ClientWorld cachedStorageWorld;
+    private static BlockPos cachedStorageCenter;
+    private static List<BlockPos> cachedStorages = List.of();
+    private static int storageScanCooldown;
 
     private EntityEspRenderer() {}
 
@@ -48,10 +52,12 @@ public final class EntityEspRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         ModuleManager.ClientModule chunkModule = ModuleManager.getModule("ChunkBorders");
         ModuleManager.ClientModule oreModule = ModuleManager.getModule("OreESP");
+        ModuleManager.ClientModule storageModule = ModuleManager.getModule("StorageESP");
         boolean renderEntities = module != null && module.enabled();
         boolean renderChunks = chunkModule != null && chunkModule.enabled();
         boolean renderOres = oreModule != null && oreModule.enabled();
-        if ((!renderEntities && !renderChunks && !renderOres) || client.world == null || client.player == null) return;
+        boolean renderStorage = storageModule != null && storageModule.enabled();
+        if ((!renderEntities && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
@@ -96,6 +102,33 @@ public final class EntityEspRenderer {
                     : state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE) || state.isOf(Blocks.NETHER_GOLD_ORE) ? 0xFFFFD34D
                     : state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE) ? 0xFFC7C7D2 : 0;
                 if (oreColor != 0) GizmoDrawing.box(new Box(ore), DrawStyle.stroked(oreColor, 1.6F));
+            }
+        }
+
+        if (renderStorage) {
+            BlockPos center = client.player.getBlockPos();
+            if (client.world != cachedStorageWorld || cachedStorageCenter == null
+                || cachedStorageCenter.getSquaredDistance(center) > 16 || storageScanCooldown-- <= 0) {
+                List<BlockPos> found = new ArrayList<>();
+                BlockPos.Mutable pos = new BlockPos.Mutable();
+                for (int dx = -8; dx <= 8; dx++) for (int dy = -6; dy <= 6; dy++) for (int dz = -8; dz <= 8; dz++) {
+                    pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    var block = client.world.getBlockState(pos).getBlock();
+                    if (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
+                        || block == Blocks.ENDER_CHEST || block == Blocks.BARREL) {
+                        found.add(pos.toImmutable());
+                    }
+                }
+                cachedStorages = List.copyOf(found);
+                cachedStorageWorld = client.world;
+                cachedStorageCenter = center.toImmutable();
+                storageScanCooldown = 20;
+            }
+            for (BlockPos storage : cachedStorages) {
+                var block = client.world.getBlockState(storage).getBlock();
+                int color = block == Blocks.ENDER_CHEST ? 0xFFB06CFF
+                    : block == Blocks.BARREL ? 0xFFFFB65C : 0xFFFFD65C;
+                GizmoDrawing.box(new Box(storage), DrawStyle.stroked(color, 1.7F));
             }
         }
 
