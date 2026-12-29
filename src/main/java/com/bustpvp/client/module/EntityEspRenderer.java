@@ -12,6 +12,8 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.block.Blocks;
 
 /**
  * Lightweight entity ESP for BUSTPVP.
@@ -37,22 +39,41 @@ public final class EntityEspRenderer {
     private static void render(WorldRenderContext context) {
         ModuleManager.ClientModule module = ModuleManager.getModule("ESPEntity");
         MinecraftClient client = MinecraftClient.getInstance();
-        if (module == null || !module.enabled() || client.world == null || client.player == null) return;
+        ModuleManager.ClientModule chunkModule = ModuleManager.getModule("ChunkBorders");
+        ModuleManager.ClientModule oreModule = ModuleManager.getModule("OreESP");
+        boolean renderEntities = module != null && module.enabled();
+        boolean renderChunks = chunkModule != null && chunkModule.enabled();
+        boolean renderOres = oreModule != null && oreModule.enabled();
+        if ((!renderEntities && !renderChunks && !renderOres) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
-        ModuleManager.ClientModule chunkBorders = ModuleManager.getModule("ChunkBorders");
-        if (chunkBorders != null && chunkBorders.enabled()) {
+        if (renderChunks) {
             int chunkX = client.player.getBlockX() >> 4;
             int chunkZ = client.player.getBlockZ() >> 4;
             double minX = chunkX * 16.0;
             double minZ = chunkZ * 16.0;
             Box chunkBox = new Box(minX, client.world.getBottomY(), minZ,
-                minX + 16.0, client.world.getTopY(), minZ + 16.0);
+                minX + 16.0, client.world.getBottomY() + client.world.getHeight(), minZ + 16.0);
             GizmoDrawing.box(chunkBox, DrawStyle.stroked(0xFFB58CFF, 1.2F));
         }
 
-        for (Entity entity : client.world.getEntities()) {
+        if (renderOres) {
+            BlockPos center = client.player.getBlockPos();
+            BlockPos.Mutable pos = new BlockPos.Mutable();
+            for (int dx = -8; dx <= 8; dx++) for (int dy = -8; dy <= 8; dy++) for (int dz = -8; dz <= 8; dz++) {
+                pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                var state = client.world.getBlockState(pos);
+                int oreColor = state.isOf(Blocks.DIAMOND_ORE) || state.isOf(Blocks.DEEPSLATE_DIAMOND_ORE) ? 0xFF55EFFF
+                    : state.isOf(Blocks.ANCIENT_DEBRIS) ? 0xFFFF8A45
+                    : state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE) ? 0xFF55FF88
+                    : state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE) || state.isOf(Blocks.NETHER_GOLD_ORE) ? 0xFFFFD34D
+                    : state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE) ? 0xFFC7C7D2 : 0;
+                if (oreColor != 0) GizmoDrawing.box(new Box(pos), DrawStyle.stroked(oreColor, 1.6F));
+            }
+        }
+
+        if (renderEntities) for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || entity.isRemoved() || !entity.isAlive()) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
