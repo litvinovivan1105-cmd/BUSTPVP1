@@ -55,6 +55,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("CommandSlots", "10 customizable command hotkeys", Category.MISC, true));
         MODULES.add(new ClientModule("AutoRespawn", "Automatically respawn after death", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoWalk", "Hold forward automatically", Category.MOVEMENT, true));
+        MODULES.add(new ClientModule("AutoJump", "Jump automatically while moving", Category.MOVEMENT, true));
     }
 
     public static List<ClientModule> all() {
@@ -85,6 +86,7 @@ public final class ModuleManager {
 
         ClientModule toggleSprint = getModule("ToggleSprint");
         ClientModule autoWalk = getModule("AutoWalk");
+        ClientModule autoJump = getModule("AutoJump");
         ClientModule autoRespawn = getModule("AutoRespawn");
 
         if (client.options != null) {
@@ -92,6 +94,9 @@ public final class ModuleManager {
                 && client.player != null && client.currentScreen == null;
             client.options.forwardKey.setPressed(walking ||
                 (client.player != null && client.options.forwardKey.isPressed()));
+            if (autoJump != null && autoJump.enabled() && client.player != null && client.currentScreen == null) {
+                client.options.jumpKey.setPressed(client.player.isOnGround());
+            }
 
             if (client.player != null) {
                 boolean sprint = toggleSprint != null && toggleSprint.enabled()
