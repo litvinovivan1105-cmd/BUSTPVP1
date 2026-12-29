@@ -53,11 +53,13 @@ public final class EntityEspRenderer {
         ModuleManager.ClientModule chunkModule = ModuleManager.getModule("ChunkBorders");
         ModuleManager.ClientModule oreModule = ModuleManager.getModule("OreESP");
         ModuleManager.ClientModule storageModule = ModuleManager.getModule("StorageESP");
+        ModuleManager.ClientModule itemModule = ModuleManager.getModule("ItemESP");
         boolean renderEntities = module != null && module.enabled();
+        boolean renderItems = itemModule != null && itemModule.enabled();
         boolean renderChunks = chunkModule != null && chunkModule.enabled();
         boolean renderOres = oreModule != null && oreModule.enabled();
         boolean renderStorage = storageModule != null && storageModule.enabled();
-        if ((!renderEntities && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
+        if ((!renderEntities && !renderItems && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
@@ -132,8 +134,9 @@ public final class EntityEspRenderer {
             }
         }
 
-        if (renderEntities) for (Entity entity : client.world.getEntities()) {
+        if (renderEntities || renderItems) for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || entity.isRemoved() || !entity.isAlive()) continue;
+            if (!renderEntities && !(renderItems && entity instanceof ItemEntity)) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
             if (distanceSquared > maxDistance * maxDistance) continue;
