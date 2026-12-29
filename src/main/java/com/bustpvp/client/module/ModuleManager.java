@@ -141,7 +141,7 @@ public final class ModuleManager {
                 case "KillAura" -> "Автоматически атакует ближайших игроков.";
                 case "TriggerBot" -> "Атакует игрока, на которого направлен прицел.";
                 case "ESPEntity" -> "Подсвечивает игроков, мобов, животных, предметы и снаряды.";
-                case "StorageESP" -> "Подсвечивает сундуки, бочки и шалкеры.";
+                case "StorageESP" -> "Подсвечивает сундуки, эндер-сундуки и бочки.";
                 case "BlockESP" -> "Подсвечивает выбранные типы блоков.";
                 case "Tracers" -> "Рисует линии к выбранным сущностям и предметам.";
                 case "Chams" -> "Меняет отображение и цвет моделей сущностей.";
@@ -180,7 +180,7 @@ public final class ModuleManager {
                 case "Waypoints" -> "Сохраняет и показывает координатные метки.";
                 case "OreESP" -> "Подсвечивает выбранные виды руды.";
                 case "CaveESP" -> "Выделяет пространства пещер.";
-                case "ItemESP" -> "Подсвечивает предметы, лежащие на земле.";
+                case "ItemESP" -> "Отдельно подсвечивает предметы, лежащие на земле.";
                 case "ShulkerPreview" -> "Показывает содержимое шалкерового ящика.";
                 case "ChunkBorders" -> "Отображает границы чанков.";
                 case "AutoGG" -> "Отправляет заданное сообщение после матча.";
@@ -293,7 +293,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Waypoints", "Save and display world coordinates", Category.WORLD, false));
         MODULES.add(new ClientModule("OreESP", "Highlight nearby diamond, ancient debris, emerald, gold and iron ores", Category.WORLD, true));
         MODULES.add(new ClientModule("CaveESP", "Highlight cave spaces", Category.WORLD, false));
-        MODULES.add(new ClientModule("ItemESP", "Highlight dropped items", Category.WORLD, false));
+        MODULES.add(new ClientModule("ItemESP", "Highlight dropped items independently", Category.WORLD, true));
         MODULES.add(new ClientModule("ShulkerPreview", "Preview shulker box contents", Category.WORLD, false));
         MODULES.add(new ClientModule("ChunkBorders", "Display chunk boundaries", Category.WORLD, true));
 
