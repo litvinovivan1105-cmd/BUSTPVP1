@@ -3,8 +3,12 @@ package com.bustpvp.client.module;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
 
 import net.minecraft.client.MinecraftClient;
+import net.fabricmc.loader.api.FabricLoader;
 
 public final class ModuleManager {
     public enum Category {
@@ -72,20 +76,7 @@ public final class ModuleManager {
             "ToggleSprint", "Automatically sprint while moving forward", Category.MOVEMENT, true
         ));
 
-        MODULES.add(new ClientModule("KillAura", "Automatic target attacks", Category.COMBAT, false));
-        MODULES.add(new ClientModule("AimAssist", "Aiming assistance", Category.COMBAT, false));
-        MODULES.add(new ClientModule("AutoClicker", "Automatic clicking", Category.COMBAT, false));
-        MODULES.add(new ClientModule("ESP", "Entity highlighting", Category.VISUALS, false));
-        MODULES.add(new ClientModule("ChinaHat", "Player cosmetic", Category.VISUALS, false));
-        MODULES.add(new ClientModule("Speed", "Movement speed module", Category.MOVEMENT, false));
-        MODULES.add(new ClientModule("Fly", "Flight module", Category.MOVEMENT, false));
-        MODULES.add(new ClientModule("AutoTotem", "Automatic totem handling", Category.PLAYER, false));
-        MODULES.add(new ClientModule("InvMove", "Move while inventory is open", Category.PLAYER, false));
-        MODULES.add(new ClientModule("Watermark", "Client name overlay", Category.HUD, false));
-        MODULES.add(new ClientModule("ArrayList", "Enabled modules overlay", Category.HUD, false));
-        MODULES.add(new ClientModule("FPSBoost", "Performance options", Category.OPTIMIZATION, false));
-        MODULES.add(new ClientModule("NoRender", "Hide selected world effects", Category.WORLD, false));
-        MODULES.add(new ClientModule("DiscordRPC", "Discord status integration", Category.MISC, false));
+        MODULES.add(new ClientModule("CommandSlots", "10 customizable command hotkeys", Category.MISC, true));
     }
 
     public static List<ClientModule> all() {
