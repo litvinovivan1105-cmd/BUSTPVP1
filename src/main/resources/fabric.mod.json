@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "pulse",
+  "id": "bustpvp",
   "version": "${version}",
-  "name": "Pulse",
+  "name": "BUSTPVP",
   "description": "Independent client-side utility and PvP client for Minecraft 1.21.11",
-  "authors": ["Pulse"],
+  "authors": ["BUSTPVP"],
   "environment": "client",
   "entrypoints": {
     "client": [
