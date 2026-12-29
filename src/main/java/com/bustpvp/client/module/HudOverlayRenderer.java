@@ -130,7 +130,7 @@ public final class HudOverlayRenderer {
                     .sorted((a, b) -> Double.compare(client.player.distanceTo(a), client.player.distanceTo(b)))
                     .limit(16).toList();
                 for (var player : targets) {
-                    var delta = player.getPos().subtract(client.player.getPos());
+                    var delta = new net.minecraft.util.math.Vec3d(player.getX() - client.player.getX(), player.getY() - client.player.getY(), player.getZ() - client.player.getZ());
                     double yaw = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
                         (float)(Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0 - client.player.getYaw())));
                     int x = centerX + (int)(Math.sin(yaw) * 118.0);
