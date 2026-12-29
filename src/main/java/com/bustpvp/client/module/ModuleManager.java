@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.InputUtil;
 
 public final class ModuleManager {
     public enum Category {
@@ -92,11 +93,15 @@ public final class ModuleManager {
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
                 && client.player != null && client.currentScreen == null;
-            client.options.forwardKey.setPressed(walking ||
-                (client.player != null && client.options.forwardKey.isPressed()));
-            if (autoJump != null && autoJump.enabled() && client.player != null && client.currentScreen == null) {
-                client.options.jumpKey.setPressed(client.player.isOnGround());
-            }
+            boolean physicalForward = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+                client.options.forwardKey.getDefaultKey().getCode());
+            client.options.forwardKey.setPressed(walking || physicalForward);
+
+            boolean physicalJump = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+                client.options.jumpKey.getDefaultKey().getCode());
+            boolean jumping = autoJump != null && autoJump.enabled()
+                && client.player != null && client.currentScreen == null && client.player.isOnGround();
+            client.options.jumpKey.setPressed(physicalJump || jumping);
 
             if (client.player != null) {
                 boolean sprint = toggleSprint != null && toggleSprint.enabled()
