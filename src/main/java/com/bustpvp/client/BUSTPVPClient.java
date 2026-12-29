@@ -2,6 +2,7 @@ package com.bustpvp.client;
 
 import com.bustpvp.client.gui.ClickGui;
 import com.bustpvp.client.module.ModuleManager;
+import com.bustpvp.client.module.EntityEspRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
@@ -29,6 +30,7 @@ public class BUSTPVPClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModuleManager.registerDefaults();
+        EntityEspRenderer.register();
         loadCommands();
         BindManager.load();
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
