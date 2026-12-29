@@ -41,10 +41,10 @@ public final class EntityEspRenderer {
         if (module == null || !module.enabled() || client.world == null || client.player == null) return;
 
         var consumers = context.consumers();
-        var matrices = context.matrixStack();
+        var matrices = context.matrices();
         if (consumers == null || matrices == null) return;
 
-        Vec3d camera = context.camera().getPos();
+        Vec3d camera = context.worldState().cameraRenderState().pos;
         VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
 
         for (Entity entity : client.world.getEntities()) {
