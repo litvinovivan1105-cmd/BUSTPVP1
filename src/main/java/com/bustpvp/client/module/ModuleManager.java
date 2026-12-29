@@ -142,6 +142,8 @@ public final class ModuleManager {
                 case "Hitbox" -> "Хитбоксы";
                 case "NameTags" -> "Имена над сущностями";
                 case "ItemPhysics" -> "Физика предметов";
+                case "Hitbox" -> "Хитбоксы";
+                case "AutoToolTip" -> "Подсказка предмета";
                 case "ClockHUD" -> "Часы";
                 case "CoordinatesHUD" -> "Координаты";
                 case "FPSHUD" -> "Счётчик FPS";
