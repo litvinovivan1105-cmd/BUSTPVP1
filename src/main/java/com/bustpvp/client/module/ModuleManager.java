@@ -308,7 +308,7 @@ public final class ModuleManager {
 
         // Misc
         MODULES.add(new ClientModule("AutoGG", "Send GG after a victory message", Category.MISC, true));
-        MODULES.add(new ClientModule("AutoCommand", "Run configurable commands from hotkeys", Category.MISC, false));
+        MODULES.add(new ClientModule("AutoCommand", "Configure ten command slots with .ac commands", Category.MISC, true));
 
         // Settings / interface
         MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, true));
