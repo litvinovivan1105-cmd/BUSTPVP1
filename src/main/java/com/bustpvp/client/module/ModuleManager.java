@@ -69,6 +69,68 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AntiAFK", "Periodically jump to prevent idle timeout", Category.MISC, true));
         MODULES.add(new ClientModule("KillAura", "Automatically attack nearby players", Category.COMBAT, true));
         MODULES.add(new ClientModule("TriggerBot", "Attack a player under the crosshair", Category.COMBAT, true));
+        // Visuals — planned modules (shown as Coming soon until their rendering is implemented)
+        MODULES.add(new ClientModule("ESPEntity", "Highlight players, mobs, animals, dropped items and projectiles; separate colors and range", Category.VISUALS, false));
+        MODULES.add(new ClientModule("StorageESP", "Highlight chests, barrels and shulker boxes", Category.VISUALS, false));
+        MODULES.add(new ClientModule("BlockESP", "Highlight selected block types", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Tracers", "Draw lines to selected entities and dropped items", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Chams", "Colored entity model rendering", Category.VISUALS, false));
+        MODULES.add(new ClientModule("SkeletonESP", "Display player skeleton overlays", Category.VISUALS, false));
+        MODULES.add(new ClientModule("LogoutSpots", "Mark the last known positions of disconnected players", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Trajectories", "Preview projectile trajectories", Category.VISUALS, false));
+        MODULES.add(new ClientModule("HitParticles", "Custom hit particle effects", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Zoom", "Camera zoom", Category.VISUALS, false));
+        MODULES.add(new ClientModule("FreeLook", "Look around independently of movement direction", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Fog", "Custom fog distance and color", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Aurora", "Northern lights sky effect", Category.VISUALS, false));
+        MODULES.add(new ClientModule("RainEffects", "Enhanced rain visuals", Category.VISUALS, false));
+        MODULES.add(new ClientModule("SnowEffects", "Enhanced snowfall visuals", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Sunset", "Custom sunset colors and atmosphere", Category.VISUALS, false));
+        MODULES.add(new ClientModule("DynamicLighting", "Dynamic light around light-emitting items", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Clouds3D", "Volumetric 3D clouds with height, density and speed settings", Category.VISUALS, false));
+        MODULES.add(new ClientModule("RealisticSun", "Sun glow, rays and lighting controls", Category.VISUALS, false));
+        MODULES.add(new ClientModule("WetSurfaces", "Wet block sheen, reflections and puddle effects", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Seasons", "Spring, summer, autumn and winter environment themes", Category.VISUALS, false));
+        MODULES.add(new ClientModule("EnvironmentRain", "Environment rain atmosphere and weather effects", Category.VISUALS, false));
+        MODULES.add(new ClientModule("EnvironmentSnow", "Environment snow atmosphere and accumulation visuals", Category.VISUALS, false));
+
+        // HUD
+        MODULES.add(new ClientModule("Keystrokes", "Show pressed movement keys", Category.HUD, false));
+        MODULES.add(new ClientModule("ArmorHUD", "Show equipped armor and durability", Category.HUD, false));
+        MODULES.add(new ClientModule("TotemHUD", "Show totem count", Category.HUD, false));
+        MODULES.add(new ClientModule("PotionHUD", "Show active potion effects and timers", Category.HUD, false));
+        MODULES.add(new ClientModule("TargetHUD", "Show information about the current target", Category.HUD, false));
+        MODULES.add(new ClientModule("PlayerRadar", "Radar for nearby players", Category.HUD, false));
+        MODULES.add(new ClientModule("ArrayList", "List enabled modules on screen", Category.HUD, false));
+        MODULES.add(new ClientModule("Watermark", "BUSTPVP client logo overlay", Category.HUD, false));
+
+        // Player
+        MODULES.add(new ClientModule("AutoTool", "Automatically select a suitable tool", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoArmor", "Automatically equip better armor", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoFish", "Automate fishing actions", Category.PLAYER, false));
+        MODULES.add(new ClientModule("InventoryCleaner", "Sort and clean unwanted inventory items", Category.PLAYER, false));
+        MODULES.add(new ClientModule("InventoryMove", "Allow movement while inventory screens are open", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoReconnect", "Reconnect after disconnect", Category.PLAYER, false));
+
+        // World
+        MODULES.add(new ClientModule("Waypoints", "Save and display world coordinates", Category.WORLD, false));
+        MODULES.add(new ClientModule("OreESP", "Highlight selected ores", Category.WORLD, false));
+        MODULES.add(new ClientModule("CaveESP", "Highlight cave spaces", Category.WORLD, false));
+        MODULES.add(new ClientModule("ItemESP", "Highlight dropped items", Category.WORLD, false));
+        MODULES.add(new ClientModule("ShulkerPreview", "Preview shulker box contents", Category.WORLD, false));
+        MODULES.add(new ClientModule("ChunkBorders", "Display chunk boundaries", Category.WORLD, false));
+
+        // Misc
+        MODULES.add(new ClientModule("AutoGG", "Send a configurable message after a match", Category.MISC, false));
+        MODULES.add(new ClientModule("AutoCommand", "Run configurable commands from hotkeys", Category.MISC, false));
+
+        // Settings / interface
+        MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("ColorSettings", "Customize interface and module colors", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("MenuAnimations", "Configure menu animations", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("ConfigManager", "Save and load client configurations", Category.CONFIGS, false));
+        MODULES.add(new ClientModule("Language", "Russian and English interface translations", Category.SETTINGS, false));
     }
 
     public static List<ClientModule> all() {
