@@ -293,7 +293,7 @@ public final class ModuleManager {
         // Player
         MODULES.add(new ClientModule("AutoTool", "Automatically select a suitable tool", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoArmor", "Automatically equip better armor", Category.PLAYER, false));
-        MODULES.add(new ClientModule("AutoFish", "Automate fishing actions", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoFish", "Automatically reel in caught fish and cast again", Category.PLAYER, true));
         MODULES.add(new ClientModule("InventoryCleaner", "Sort and clean unwanted inventory items", Category.PLAYER, false));
         MODULES.add(new ClientModule("InventoryMove", "Allow movement while inventory screens are open", Category.PLAYER, false));
         MODULES.add(new ClientModule("AutoReconnect", "Reconnect after disconnect", Category.PLAYER, false));
