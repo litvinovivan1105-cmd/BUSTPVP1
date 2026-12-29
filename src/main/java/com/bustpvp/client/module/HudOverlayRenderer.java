@@ -182,64 +182,7 @@ public final class HudOverlayRenderer {
                     8, 73, 0xFFFFFFFF, true);
             }
 
-            // Standalone player direction arrows, independent from PlayerRadar.
-            ModuleManager.ClientModule playerArrows = ModuleManager.getModule("PlayerArrows");
-            if (playerArrows != null && playerArrows.enabled() && client.world != null) {
-                int centerX = client.getWindow().getScaledWidth() / 2;
-                int centerY = client.getWindow().getScaledHeight() / 2;
-                var targets = client.world.getPlayers().stream()
-                    .filter(player -> player != client.player && player.isAlive())
-                    .filter(player -> client.player.distanceTo(player) <= 128.0F)
-                    .sorted((a, b) -> Double.compare(client.player.distanceTo(a), client.player.distanceTo(b)))
-                    .limit(16).toList();
-                for (var player : targets) {
-                    var delta = player.getPos().subtract(client.player.getPos());
-                    double yaw = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
-                        (float)(Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0 - client.player.getYaw())));
-                    int x = centerX + (int)(Math.sin(yaw) * 118.0);
-                    String arrow = Math.sin(yaw) < -0.25 ? "←" : Math.sin(yaw) > 0.25 ? "→" : "▲";
-                    String distance = String.format(java.util.Locale.ROOT, "%.0fm", client.player.distanceTo(player));
-                    draw.drawCenteredTextWithShadow(client.textRenderer, arrow, x, centerY - 42, 0xFFFF7777);
-                    draw.drawCenteredTextWithShadow(client.textRenderer, distance, x, centerY - 30, 0xFFFFFFFF);
-                }
-            }
-
-            ModuleManager.ClientModule coords = ModuleManager.getModule("CoordinatesHUD");
-            if (coords != null && coords.enabled()) {
-                String value = String.format(java.util.Locale.ROOT, "XYZ: %.1f %.1f %.1f", client.player.getX(), client.player.getY(), client.player.getZ());
-                draw.drawText(client.textRenderer, value, 8, 8, 0xFFFFFFFF, true);
-            }
-            ModuleManager.ClientModule fps = ModuleManager.getModule("FPSHUD");
-            if (fps != null && fps.enabled()) draw.drawText(client.textRenderer, "FPS: " + client.getCurrentFps(), 8, 21, 0xFFFFFFFF, true);
-
-            ModuleManager.ClientModule ping = ModuleManager.getModule("PingHUD");
-            if (ping != null && ping.enabled() && client.getNetworkHandler() != null) {
-                var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-                if (entry != null) draw.drawText(client.textRenderer, "Ping: " + entry.getLatency() + " ms", 8, 34, 0xFFFFFFFF, true);
-            }
-
-            ModuleManager.ClientModule compass = ModuleManager.getModule("CompassHUD");
-            if (compass != null && compass.enabled()) {
-                String[] directions = {"Ю", "З", "С", "В"};
-                int index = Math.floorMod((int)Math.floor((client.player.getYaw() + 45.0F) / 90.0F), 4);
-                draw.drawText(client.textRenderer, "Направление: " + directions[index], 8, 47, 0xFFFFFFFF, true);
-            }
-
-            ModuleManager.ClientModule clock = ModuleManager.getModule("ClockHUD");
-            if (clock != null && clock.enabled()) {
-                long dayTicks = Math.floorMod(client.world == null ? 0L : client.world.getTimeOfDay(), 24000L);
-                long minutes = (dayTicks * 60L / 1000L) % 1440L;
-                draw.drawText(client.textRenderer, String.format(java.util.Locale.ROOT, "Время мира: %02d:%02d", minutes / 60L, minutes % 60L), 8, 60, 0xFFFFFFFF, true);
-            }
-
-            ModuleManager.ClientModule speedometer = ModuleManager.getModule("Speedometer");
-            if (speedometer != null && speedometer.enabled()) {
-                var velocity = client.player.getVelocity();
-                double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
-                draw.drawText(client.textRenderer, String.format(java.util.Locale.ROOT, "Скорость: %.2f блок/с", speed), 8, 73, 0xFFFFFFFF, true);
-            }
-
-            ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
+                        ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
             if (potionHud != null && potionHud.enabled() && !client.player.getStatusEffects().isEmpty()) {
                 int x = 8;
                 int y = client.getWindow().getScaledHeight() - 92;
