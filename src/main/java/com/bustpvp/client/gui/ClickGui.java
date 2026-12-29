@@ -4,6 +4,8 @@ import com.bustpvp.client.module.ModuleManager;
 import com.bustpvp.client.module.ModuleManager.Category;
 import com.bustpvp.client.module.ModuleManager.ClientModule;
 import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -144,17 +146,18 @@ public class ClickGui extends Screen {
 
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (searchFocused && !Character.isISOControl(chr) && searchQuery.length() < 40) {
-            searchQuery += chr;
+    public boolean charTyped(CharInput input) {
+        if (searchFocused && input.isValidChar() && searchQuery.length() < 40) {
+            searchQuery += input.asString();
             moduleScroll = 0;
             return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         if (searchFocused) {
             if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
@@ -172,7 +175,7 @@ public class ClickGui extends Screen {
                 return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
