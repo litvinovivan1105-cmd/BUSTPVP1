@@ -302,7 +302,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoCommand", "Run configurable commands from hotkeys", Category.MISC, false));
 
         // Settings / interface
-        MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, true));
         MODULES.add(new ClientModule("ColorSettings", "Customize interface and module colors", Category.SETTINGS, false));
         MODULES.add(new ClientModule("MenuAnimations", "Configure menu animations", Category.SETTINGS, false));
         MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, false));
