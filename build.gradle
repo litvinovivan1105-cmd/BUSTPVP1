@@ -3,10 +3,10 @@ plugins {
 }
 
 version = '0.1.0'
-group = 'com.pulse'
+group = 'com.bustpvp'
 
 base {
-    archivesName = 'Pulse'
+    archivesName = 'BUSTPVP'
 }
 
 tasks.withType(JavaCompile).configureEach {
