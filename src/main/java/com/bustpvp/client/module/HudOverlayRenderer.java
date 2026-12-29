@@ -140,7 +140,7 @@ public final class HudOverlayRenderer {
             if (armor != null && armor.enabled()) {
                 int y = client.getWindow().getScaledHeight() - 76;
                 for (int slot = 3; slot >= 0; slot--) {
-                    ItemStack stack = client.player.getInventory().getArmorStack(slot);
+                    ItemStack stack = client.player.getInventory().armor.get(slot);
                     if (!stack.isEmpty()) {
                         int remaining = stack.getMaxDamage() == 0 ? 100
                             : (stack.getMaxDamage() - stack.getDamage()) * 100 / stack.getMaxDamage();
