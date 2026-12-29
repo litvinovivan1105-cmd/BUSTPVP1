@@ -3,6 +3,11 @@ package com.bustpvp.client.module;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.InputUtil;
@@ -46,14 +51,36 @@ public final class ModuleManager {
         public boolean enabled() { return enabled; }
 
         public void toggle() {
-            if (implemented) enabled = !enabled;
+            if (implemented) { enabled = !enabled; saveStates(); }
         }
+
+        public void setEnabled(boolean value) { if (implemented) enabled = value; }
     }
 
     private static final List<ClientModule> MODULES = new ArrayList<>();
     private static double previousGamma = 1.0;
     private static boolean fullbrightApplied;
     private static int antiAfkTicks;
+    private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
+
+    public static void saveStates() {
+        Properties properties = new Properties();
+        for (ClientModule module : MODULES) properties.setProperty(module.name(), Boolean.toString(module.enabled()));
+        try {
+            Files.createDirectories(STATE_FILE.getParent());
+            try (var writer = Files.newBufferedWriter(STATE_FILE)) { properties.store(writer, "BUSTPVP module states"); }
+        } catch (IOException ignored) { }
+    }
+
+    public static void loadStates() {
+        if (!Files.exists(STATE_FILE)) return;
+        Properties properties = new Properties();
+        try (var reader = Files.newBufferedReader(STATE_FILE)) {
+            properties.load(reader);
+            for (ClientModule module : MODULES) module.setEnabled(Boolean.parseBoolean(properties.getProperty(module.name(), "false")));
+        } catch (IOException ignored) { }
+    }
+
 
     private ModuleManager() {}
 
