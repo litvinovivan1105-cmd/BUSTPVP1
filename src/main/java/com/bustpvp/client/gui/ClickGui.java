@@ -21,7 +21,9 @@ public class ClickGui extends Screen {
     private String searchQuery = "";
     private boolean searchFocused;
     private float animationProgress;
-    private static final int ACCENT = 0xFF9B6CFF;
+    private static int ACCENT = 0xFF9B6CFF;
+    private static final int[] ACCENT_PALETTE = {0xFF9B6CFF, 0xFF54C7B5, 0xFFFFA45B, 0xFF63A7FF, 0xFFFF6F91};
+    private static int accentIndex;
     private static final int TEXT = 0xFFF1EFF8;
     private static final int MUTED = 0xFF9995A8;
     private static final int PANEL = 0xF0181721;
@@ -111,6 +113,14 @@ public class ClickGui extends Screen {
         double mouseY = click.y();
         int x = left();
         int y = top();
+
+        ClientModule colorSettings = ModuleManager.getModule("ColorSettings");
+        if (colorSettings != null && colorSettings.enabled()
+            && mouseY >= y && mouseY <= y + 4 && mouseX >= x && mouseX <= x + PANEL_WIDTH) {
+            accentIndex = (accentIndex + 1) % ACCENT_PALETTE.length;
+            ACCENT = ACCENT_PALETTE[accentIndex];
+            return true;
+        }
 
         if (mouseX >= x && mouseX <= x + SIDEBAR_WIDTH && mouseY >= y + 39 && mouseY <= y + 39 + Category.values().length * 21) {
             int index = (int) ((mouseY - (y + 39)) / 21);
