@@ -312,7 +312,7 @@ public final class ModuleManager {
 
         // Settings / interface
         MODULES.add(new ClientModule("ModuleSearch", "Search modules by name", Category.SETTINGS, true));
-        MODULES.add(new ClientModule("ColorSettings", "Customize interface and module colors", Category.SETTINGS, false));
+        MODULES.add(new ClientModule("ColorSettings", "Click the top accent strip to cycle five interface colors", Category.SETTINGS, true));
         MODULES.add(new ClientModule("MenuAnimations", "Animate the click GUI opening with a subtle slide", Category.SETTINGS, true));
         MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, true));
         MODULES.add(new ClientModule("ConfigManager", "Save and load client configurations", Category.CONFIGS, true));
