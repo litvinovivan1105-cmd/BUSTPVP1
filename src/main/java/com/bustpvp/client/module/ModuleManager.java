@@ -18,6 +18,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.item.ItemStack;
 
 public final class ModuleManager {
     public enum Category {
@@ -60,6 +62,8 @@ public final class ModuleManager {
     private static final List<ClientModule> MODULES = new ArrayList<>();
     private static double previousGamma = 1.0;
     private static boolean fullbrightApplied;
+    private static int previousFov = 70;
+    private static boolean zoomApplied;
     private static int antiAfkTicks;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
@@ -106,7 +110,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("LogoutSpots", "Mark the last known positions of disconnected players", Category.VISUALS, false));
         MODULES.add(new ClientModule("Trajectories", "Preview projectile trajectories", Category.VISUALS, false));
         MODULES.add(new ClientModule("HitParticles", "Custom hit particle effects", Category.VISUALS, false));
-        MODULES.add(new ClientModule("Zoom", "Camera zoom", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Zoom", "Camera zoom", Category.VISUALS, true));
         MODULES.add(new ClientModule("FreeLook", "Look around independently of movement direction", Category.VISUALS, false));
         MODULES.add(new ClientModule("Fog", "Custom fog distance and color", Category.VISUALS, false));
         MODULES.add(new ClientModule("Aurora", "Northern lights sky effect", Category.VISUALS, false));
@@ -194,6 +198,39 @@ public final class ModuleManager {
         ClientModule antiAfk = getModule("AntiAFK");
         ClientModule killAura = getModule("KillAura");
         ClientModule triggerBot = getModule("TriggerBot");
+        
+        ClientModule zoom = getModule("Zoom");
+        if (client.options != null) {
+            if (zoom != null && zoom.enabled()) {
+                if (!zoomApplied) {
+                    previousFov = client.options.getFov().getValue();
+                    zoomApplied = true;
+                }
+                client.options.getFov().setValue(30);
+            } else if (zoomApplied) {
+                client.options.getFov().setValue(previousFov);
+                zoomApplied = false;
+            }
+        }
+
+        ClientModule autoTool = getModule("AutoTool");
+        if (autoTool != null && autoTool.enabled() && client.player != null
+            && client.world != null && client.options != null
+            && client.options.attackKey.isPressed()
+            && client.crosshairTarget instanceof BlockHitResult blockHit) {
+            var state = client.world.getBlockState(blockHit.getBlockPos());
+            int bestSlot = client.player.getInventory().selectedSlot;
+            float bestSpeed = client.player.getInventory().getStack(bestSlot).getMiningSpeedMultiplier(state);
+            for (int slot = 0; slot < 9; slot++) {
+                ItemStack stack = client.player.getInventory().getStack(slot);
+                float speed = stack.getMiningSpeedMultiplier(state);
+                if (speed > bestSpeed) {
+                    bestSpeed = speed;
+                    bestSlot = slot;
+                }
+            }
+            client.player.getInventory().selectedSlot = bestSlot;
+        }
 
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
