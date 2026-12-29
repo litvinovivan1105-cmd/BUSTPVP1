@@ -87,7 +87,7 @@ public final class HudOverlayRenderer {
                     .toList();
 
                 for (var player : targets) {
-                    var delta = player.getPos().subtract(client.player.getPos());
+                    var delta = new net.minecraft.util.math.Vec3d(player.getX() - client.player.getX(), player.getY() - client.player.getY(), player.getZ() - client.player.getZ());
                     double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                     double targetYaw = Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0;
                     double yawDifference = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
@@ -139,8 +139,8 @@ public final class HudOverlayRenderer {
             ModuleManager.ClientModule armor = ModuleManager.getModule("ArmorHUD");
             if (armor != null && armor.enabled()) {
                 int y = client.getWindow().getScaledHeight() - 76;
-                for (int slot = 3; slot >= 0; slot--) {
-                    ItemStack stack = client.player.getInventory().armor.get(slot);
+                for (var slot : new net.minecraft.entity.EquipmentSlot[] { net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST, net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET }) {
+                    ItemStack stack = client.player.getEquippedStack(slot);
                     if (!stack.isEmpty()) {
                         int remaining = stack.getMaxDamage() == 0 ? 100
                             : (stack.getMaxDamage() - stack.getDamage()) * 100 / stack.getMaxDamage();
