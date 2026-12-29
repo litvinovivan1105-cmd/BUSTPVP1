@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.Identifier;
 
 /** Small configurable HUD overlays for BUSTPVP. */
@@ -51,6 +53,24 @@ public final class HudOverlayRenderer {
                 drawKey(draw, client, "S", x + 22, y + 22, client.options.backKey.isPressed());
                 drawKey(draw, client, "D", x + 44, y + 22, client.options.rightKey.isPressed());
                 drawKey(draw, client, "JUMP", x, y + 44, client.options.jumpKey.isPressed(), 66);
+            }
+
+            ModuleManager.ClientModule targetHud = ModuleManager.getModule("TargetHUD");
+            if (targetHud != null && targetHud.enabled()
+                && client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity target && target.isAlive()) {
+                int centerX = client.getWindow().getScaledWidth() / 2;
+                int y = client.getWindow().getScaledHeight() - 52;
+                String label = target.getName().getString() + "  "
+                    + String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", target.getHealth(), target.getMaxHealth());
+                int width = client.textRenderer.getWidth(label);
+                draw.fill(centerX - width / 2 - 8, y - 5, centerX + width / 2 + 8, y + 17, 0xC8201E2B);
+                draw.drawCenteredTextWithShadow(client.textRenderer, label, centerX, y, 0xFFFFFFFF);
+                int barWidth = Math.min(140, width);
+                int barLeft = centerX - barWidth / 2;
+                draw.fill(barLeft, y + 12, barLeft + barWidth, y + 15, 0xFF3A303F);
+                int healthWidth = (int)(barWidth * Math.max(0.0F, Math.min(1.0F, target.getHealth() / target.getMaxHealth())));
+                draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
             }
 
             ModuleManager.ClientModule armor = ModuleManager.getModule("ArmorHUD");
