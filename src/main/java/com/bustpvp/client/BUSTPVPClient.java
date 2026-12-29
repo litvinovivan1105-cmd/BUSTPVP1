@@ -16,9 +16,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class BUSTPVPClient implements ClientModInitializer {
-    public static final String NAME = "Pulse";
+    public static final String NAME = "BUSTPVP";
     public static final String VERSION = "0.1.0";
 
     private KeyBinding openMenu;
@@ -31,7 +32,8 @@ public class BUSTPVPClient implements ClientModInitializer {
         loadCommands();
         BindManager.load();
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
-            if (message.trim().toLowerCase(java.util.Locale.ROOT).startsWith(".bind")) {
+            String trimmed = message.trim().toLowerCase(Locale.ROOT);
+            if (trimmed.equals(".bind") || trimmed.startsWith(".bind ")) {
                 return !BindManager.handleChat(message, net.minecraft.client.MinecraftClient.getInstance());
             }
             return true;
@@ -39,7 +41,7 @@ public class BUSTPVPClient implements ClientModInitializer {
 
         openMenu = KeyBindingHelper.registerKeyBinding(
             new KeyBinding(
-                "key.pulse.menu",
+                "key.bustpvp.menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.MISC
@@ -50,7 +52,7 @@ public class BUSTPVPClient implements ClientModInitializer {
             int key = GLFW.GLFW_KEY_F6 + i;
             commandKeys[i] = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
-                    "key.pulse.command_slot_" + (i + 1),
+                    "key.bustpvp.command_slot_" + (i + 1),
                     InputUtil.Type.KEYSYM,
                     key,
                     KeyBinding.Category.MISC
@@ -87,7 +89,7 @@ public class BUSTPVPClient implements ClientModInitializer {
     }
 
     private void loadCommands() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("pulse-commands.txt");
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-commands.txt");
         try {
             if (Files.notExists(file)) {
                 List<String> defaults = List.of(
