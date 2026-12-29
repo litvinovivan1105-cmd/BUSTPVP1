@@ -136,7 +136,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Watermark", "BUSTPVP client logo overlay", Category.HUD, false));
 
         // Player
-        MODULES.add(new ClientModule("AutoTool", "Automatically select a suitable tool", Category.PLAYER, false));
+        MODULES.add(new ClientModule("AutoTool", "Automatically select a suitable tool", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoArmor", "Automatically equip better armor", Category.PLAYER, false));
         MODULES.add(new ClientModule("AutoFish", "Automate fishing actions", Category.PLAYER, false));
         MODULES.add(new ClientModule("InventoryCleaner", "Sort and clean unwanted inventory items", Category.PLAYER, false));
