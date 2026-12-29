@@ -54,12 +54,14 @@ public final class EntityEspRenderer {
         ModuleManager.ClientModule oreModule = ModuleManager.getModule("OreESP");
         ModuleManager.ClientModule storageModule = ModuleManager.getModule("StorageESP");
         ModuleManager.ClientModule itemModule = ModuleManager.getModule("ItemESP");
+        ModuleManager.ClientModule hitboxModule = ModuleManager.getModule("Hitbox");
         boolean renderEntities = module != null && module.enabled();
         boolean renderItems = itemModule != null && itemModule.enabled();
+        boolean renderHitboxes = hitboxModule != null && hitboxModule.enabled();
         boolean renderChunks = chunkModule != null && chunkModule.enabled();
         boolean renderOres = oreModule != null && oreModule.enabled();
         boolean renderStorage = storageModule != null && storageModule.enabled();
-        if ((!renderEntities && !renderItems && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
+        if ((!renderEntities && !renderItems && !renderHitboxes && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
@@ -134,9 +136,10 @@ public final class EntityEspRenderer {
             }
         }
 
-        if (renderEntities || renderItems) for (Entity entity : client.world.getEntities()) {
+        if (renderEntities || renderItems || renderHitboxes) for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || entity.isRemoved() || !entity.isAlive()) continue;
-            if (!renderEntities && !(renderItems && entity instanceof ItemEntity)) continue;
+            if (!renderEntities && !(renderItems && entity instanceof ItemEntity)
+                && !(renderHitboxes && entity instanceof LivingEntity)) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
             if (distanceSquared > maxDistance * maxDistance) continue;
@@ -156,7 +159,11 @@ public final class EntityEspRenderer {
             }
 
             Box box = entity.getBoundingBox().expand(0.025);
-            GizmoDrawing.box(box, DrawStyle.stroked(color, 1.5F));
+            if (renderHitboxes && entity instanceof LivingEntity && !renderEntities) {
+                GizmoDrawing.box(box, DrawStyle.stroked(0xFFFFA34D, 2.0F));
+            } else {
+                GizmoDrawing.box(box, DrawStyle.stroked(color, 1.5F));
+            }
         }
         }
     }
