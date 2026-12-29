@@ -291,7 +291,7 @@ public final class ModuleManager {
 
         // World
         MODULES.add(new ClientModule("Waypoints", "Save and display world coordinates", Category.WORLD, false));
-        MODULES.add(new ClientModule("OreESP", "Highlight selected ores", Category.WORLD, false));
+        MODULES.add(new ClientModule("OreESP", "Highlight nearby diamond, ancient debris, emerald, gold and iron ores", Category.WORLD, true));
         MODULES.add(new ClientModule("CaveESP", "Highlight cave spaces", Category.WORLD, false));
         MODULES.add(new ClientModule("ItemESP", "Highlight dropped items", Category.WORLD, false));
         MODULES.add(new ClientModule("ShulkerPreview", "Preview shulker box contents", Category.WORLD, false));
