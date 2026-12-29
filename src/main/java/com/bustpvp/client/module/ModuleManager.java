@@ -306,7 +306,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("ColorSettings", "Customize interface and module colors", Category.SETTINGS, false));
         MODULES.add(new ClientModule("MenuAnimations", "Configure menu animations", Category.SETTINGS, false));
         MODULES.add(new ClientModule("Notifications", "Configure module notifications", Category.SETTINGS, false));
-        MODULES.add(new ClientModule("ConfigManager", "Save and load client configurations", Category.CONFIGS, false));
+        MODULES.add(new ClientModule("ConfigManager", "Save and load client configurations", Category.CONFIGS, true));
         MODULES.add(new ClientModule("Language", "Russian and English interface translations", Category.SETTINGS, false));
     }
 
