@@ -46,6 +46,7 @@ public final class ModuleManager {
     private static final List<ClientModule> MODULES = new ArrayList<>();
     private static double previousGamma = 1.0;
     private static boolean fullbrightApplied;
+    private static int antiAfkTicks;
 
     private ModuleManager() {}
 
@@ -57,6 +58,8 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("AutoRespawn", "Automatically respawn after death", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoWalk", "Hold forward automatically", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("AutoJump", "Jump automatically while moving", Category.MOVEMENT, true));
+        MODULES.add(new ClientModule("AutoEat", "Use food from the main hand when hungry", Category.PLAYER, true));
+        MODULES.add(new ClientModule("AntiAFK", "Periodically jump to prevent idle timeout", Category.MISC, true));
     }
 
     public static List<ClientModule> all() {
@@ -89,6 +92,8 @@ public final class ModuleManager {
         ClientModule autoWalk = getModule("AutoWalk");
         ClientModule autoJump = getModule("AutoJump");
         ClientModule autoRespawn = getModule("AutoRespawn");
+        ClientModule autoEat = getModule("AutoEat");
+        ClientModule antiAfk = getModule("AntiAFK");
 
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
@@ -101,7 +106,18 @@ public final class ModuleManager {
                 client.options.jumpKey.getDefaultKey().getCode());
             boolean jumping = autoJump != null && autoJump.enabled()
                 && client.player != null && client.currentScreen == null && client.player.isOnGround();
-            client.options.jumpKey.setPressed(physicalJump || jumping);
+            boolean antiAfkJump = false;
+            if (antiAfk != null && antiAfk.enabled() && client.player != null
+                && client.currentScreen == null) {
+                antiAfkTicks++;
+                if (antiAfkTicks >= 20 * 60 * 4) {
+                    antiAfkTicks = 0;
+                    antiAfkJump = client.player.isOnGround();
+                }
+            } else {
+                antiAfkTicks = 0;
+            }
+            client.options.jumpKey.setPressed(physicalJump || jumping || antiAfkJump);
 
             if (client.player != null) {
                 boolean sprint = toggleSprint != null && toggleSprint.enabled()
@@ -110,6 +126,17 @@ public final class ModuleManager {
                     client.options.sprintKey.setPressed(sprint);
                 }
             }
+        }
+
+        if (autoEat != null && autoEat.enabled() && client.player != null
+            && client.options != null && client.currentScreen == null
+            && client.player.getHungerManager().getFoodLevel() <= 16
+            && client.player.getMainHandStack().isFood()) {
+            client.options.useKey.setPressed(true);
+        } else if (client.options != null) {
+            boolean physicalUse = InputUtil.isKeyPressed(client.getWindow().getHandle(),
+                client.options.useKey.getDefaultKey().getCode());
+            client.options.useKey.setPressed(physicalUse);
         }
 
         if (autoRespawn != null && autoRespawn.enabled() && client.player != null
