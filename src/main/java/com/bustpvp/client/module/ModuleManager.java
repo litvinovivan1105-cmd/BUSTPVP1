@@ -445,10 +445,11 @@ public final class ModuleManager {
             double x = target.getX() + (random.nextDouble() - 0.5) * target.getWidth();
             double y = target.getBodyY(0.5) + random.nextDouble() * target.getHeight() * 0.5;
             double z = target.getZ() + (random.nextDouble() - 0.5) * target.getWidth();
-            client.world.addParticle(x, y, z,
+            client.particleManager.addParticle(net.minecraft.particle.ParticleTypes.CRIT,
+                x, y, z,
                 (random.nextDouble() - 0.5) * 0.12,
                 random.nextDouble() * 0.16,
-                net.minecraft.particle.ParticleTypes.CRIT);
+                (random.nextDouble() - 0.5) * 0.12);
         }
     }
 
