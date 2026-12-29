@@ -14,6 +14,9 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.world.ClientWorld;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Lightweight entity ESP for BUSTPVP.
@@ -21,6 +24,10 @@ import net.minecraft.block.Blocks;
  */
 public final class EntityEspRenderer {
     private static double maxDistance = 64.0;
+    private static ClientWorld cachedOreWorld;
+    private static BlockPos cachedOreCenter;
+    private static List<BlockPos> cachedOres = List.of();
+    private static int oreScanCooldown;
 
     private EntityEspRenderer() {}
 
@@ -60,16 +67,35 @@ public final class EntityEspRenderer {
 
         if (renderOres) {
             BlockPos center = client.player.getBlockPos();
-            BlockPos.Mutable pos = new BlockPos.Mutable();
-            for (int dx = -8; dx <= 8; dx++) for (int dy = -8; dy <= 8; dy++) for (int dz = -8; dz <= 8; dz++) {
-                pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                var state = client.world.getBlockState(pos);
+            if (client.world != cachedOreWorld || cachedOreCenter == null
+                || cachedOreCenter.getSquaredDistance(center) > 16 || oreScanCooldown-- <= 0) {
+                List<BlockPos> found = new ArrayList<>();
+                BlockPos.Mutable pos = new BlockPos.Mutable();
+                for (int dx = -8; dx <= 8; dx++) for (int dy = -8; dy <= 8; dy++) for (int dz = -8; dz <= 8; dz++) {
+                    pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    var state = client.world.getBlockState(pos);
+                    if (state.isOf(Blocks.DIAMOND_ORE) || state.isOf(Blocks.DEEPSLATE_DIAMOND_ORE)
+                        || state.isOf(Blocks.ANCIENT_DEBRIS)
+                        || state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE)
+                        || state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE)
+                        || state.isOf(Blocks.NETHER_GOLD_ORE)
+                        || state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE)) {
+                        found.add(pos.toImmutable());
+                    }
+                }
+                cachedOres = List.copyOf(found);
+                cachedOreWorld = client.world;
+                cachedOreCenter = center.toImmutable();
+                oreScanCooldown = 20;
+            }
+            for (BlockPos ore : cachedOres) {
+                var state = client.world.getBlockState(ore);
                 int oreColor = state.isOf(Blocks.DIAMOND_ORE) || state.isOf(Blocks.DEEPSLATE_DIAMOND_ORE) ? 0xFF55EFFF
                     : state.isOf(Blocks.ANCIENT_DEBRIS) ? 0xFFFF8A45
                     : state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE) ? 0xFF55FF88
                     : state.isOf(Blocks.GOLD_ORE) || state.isOf(Blocks.DEEPSLATE_GOLD_ORE) || state.isOf(Blocks.NETHER_GOLD_ORE) ? 0xFFFFD34D
                     : state.isOf(Blocks.IRON_ORE) || state.isOf(Blocks.DEEPSLATE_IRON_ORE) ? 0xFFC7C7D2 : 0;
-                if (oreColor != 0) GizmoDrawing.box(new Box(pos), DrawStyle.stroked(oreColor, 1.6F));
+                if (oreColor != 0) GizmoDrawing.box(new Box(ore), DrawStyle.stroked(oreColor, 1.6F));
             }
         }
 
