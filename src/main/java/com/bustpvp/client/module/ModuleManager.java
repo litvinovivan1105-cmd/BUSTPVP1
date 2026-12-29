@@ -30,6 +30,20 @@ public final class ModuleManager {
         private final String title;
         Category(String title) { this.title = title; }
         public String title() { return title; }
+        public String russianTitle() {
+            return switch (this) {
+                case COMBAT -> "Бой";
+                case VISUALS -> "Визуализация";
+                case MOVEMENT -> "Передвижение";
+                case PLAYER -> "Игрок";
+                case HUD -> "Интерфейс";
+                case OPTIMIZATION -> "Оптимизация";
+                case WORLD -> "Мир";
+                case MISC -> "Разное";
+                case CONFIGS -> "Конфиги";
+                case SETTINGS -> "Настройки";
+            };
+        }
     }
 
     public static final class ClientModule {
@@ -48,6 +62,138 @@ public final class ModuleManager {
 
         public String name() { return name; }
         public String description() { return description; }
+        public String russianName() {
+            return switch (name) {
+                case "Fullbright" -> "Полная яркость";
+                case "ToggleSprint" -> "Авто-бег";
+                case "CommandSlots" -> "Слоты команд";
+                case "AutoRespawn" -> "Авто-возрождение";
+                case "AutoWalk" -> "Авто-ходьба";
+                case "AutoJump" -> "Авто-прыжок";
+                case "AutoEat" -> "Авто-еда";
+                case "AntiAFK" -> "Анти-АФК";
+                case "KillAura" -> "Авто-атака";
+                case "TriggerBot" -> "Триггер-бот";
+                case "ESPEntity" -> "ESP сущностей";
+                case "StorageESP" -> "ESP хранилищ";
+                case "BlockESP" -> "ESP блоков";
+                case "Tracers" -> "Трассеры";
+                case "Chams" -> "Подсветка моделей";
+                case "SkeletonESP" -> "ESP скелетов";
+                case "LogoutSpots" -> "Места выхода игроков";
+                case "Trajectories" -> "Траектории";
+                case "HitParticles" -> "Частицы попаданий";
+                case "Zoom" -> "Приближение";
+                case "FreeLook" -> "Свободный обзор";
+                case "Fog" -> "Туман";
+                case "Aurora" -> "Северное сияние";
+                case "RainEffects" -> "Эффекты дождя";
+                case "SnowEffects" -> "Эффекты снега";
+                case "Sunset" -> "Закат";
+                case "DynamicLighting" -> "Динамическое освещение";
+                case "Clouds3D" -> "Облака 3D";
+                case "RealisticSun" -> "Реалистичное солнце";
+                case "WetSurfaces" -> "Мокрые поверхности";
+                case "Seasons" -> "Времена года";
+                case "EnvironmentRain" -> "Атмосфера дождя";
+                case "EnvironmentSnow" -> "Атмосфера снега";
+                case "Keystrokes" -> "Экранные клавиши";
+                case "ArmorHUD" -> "Броня на экране";
+                case "TotemHUD" -> "Счётчик тотемов";
+                case "PotionHUD" -> "Эффекты зелий";
+                case "TargetHUD" -> "Информация о цели";
+                case "PlayerRadar" -> "Радар игроков";
+                case "ArrayList" -> "Список модулей";
+                case "Watermark" -> "Логотип клиента";
+                case "AutoTool" -> "Авто-инструмент";
+                case "AutoArmor" -> "Авто-броня";
+                case "AutoFish" -> "Авто-рыбалка";
+                case "InventoryCleaner" -> "Очистка инвентаря";
+                case "InventoryMove" -> "Движение с инвентарём";
+                case "AutoReconnect" -> "Авто-переподключение";
+                case "Waypoints" -> "Метки координат";
+                case "OreESP" -> "ESP руд";
+                case "CaveESP" -> "ESP пещер";
+                case "ItemESP" -> "ESP предметов";
+                case "ShulkerPreview" -> "Просмотр шалкера";
+                case "ChunkBorders" -> "Границы чанков";
+                case "AutoGG" -> "Авто-GG";
+                case "AutoCommand" -> "Авто-команды";
+                case "ModuleSearch" -> "Поиск модулей";
+                case "ColorSettings" -> "Настройка цветов";
+                case "MenuAnimations" -> "Анимации меню";
+                case "Notifications" -> "Уведомления";
+                case "ConfigManager" -> "Менеджер конфигов";
+                case "Language" -> "Язык";
+                default -> name;
+            };
+        }
+        public String russianDescription() {
+            return switch (name) {
+                case "Fullbright" -> "Делает мир максимально ярким.";
+                case "ToggleSprint" -> "Автоматически включает бег при движении вперёд.";
+                case "CommandSlots" -> "10 слотов для команд, запускаемых клавишами.";
+                case "AutoRespawn" -> "Автоматически возрождает игрока после смерти.";
+                case "AutoWalk" -> "Автоматически удерживает движение вперёд.";
+                case "AutoJump" -> "Автоматически прыгает, когда игрок на земле.";
+                case "AutoEat" -> "Использует еду из руки при низком голоде.";
+                case "AntiAFK" -> "Периодически прыгает, чтобы игрок не бездействовал.";
+                case "KillAura" -> "Автоматически атакует ближайших игроков.";
+                case "TriggerBot" -> "Атакует игрока, на которого направлен прицел.";
+                case "ESPEntity" -> "Подсвечивает игроков, мобов, животных, предметы и снаряды.";
+                case "StorageESP" -> "Подсвечивает сундуки, бочки и шалкеры.";
+                case "BlockESP" -> "Подсвечивает выбранные типы блоков.";
+                case "Tracers" -> "Рисует линии к выбранным сущностям и предметам.";
+                case "Chams" -> "Меняет отображение и цвет моделей сущностей.";
+                case "SkeletonESP" -> "Показывает схему скелета игроков.";
+                case "LogoutSpots" -> "Отмечает последнее известное место вышедшего игрока.";
+                case "Trajectories" -> "Показывает предполагаемую траекторию снарядов.";
+                case "HitParticles" -> "Добавляет визуальные частицы при попадании.";
+                case "Zoom" -> "Приближает изображение камеры.";
+                case "FreeLook" -> "Позволяет осматриваться независимо от направления движения.";
+                case "Fog" -> "Настраивает дальность и цвет тумана.";
+                case "Aurora" -> "Добавляет визуальный эффект северного сияния.";
+                case "RainEffects" -> "Улучшает визуальное отображение дождя.";
+                case "SnowEffects" -> "Улучшает визуальное отображение снегопада.";
+                case "Sunset" -> "Меняет цвета и атмосферу заката.";
+                case "DynamicLighting" -> "Добавляет свет вокруг предметов, излучающих свет.";
+                case "Clouds3D" -> "Добавляет объёмные облака с настройками высоты и плотности.";
+                case "RealisticSun" -> "Добавляет свечение и лучи солнца.";
+                case "WetSurfaces" -> "Добавляет блеск, отражения и лужи на поверхностях.";
+                case "Seasons" -> "Меняет оформление мира на весну, лето, осень или зиму.";
+                case "EnvironmentRain" -> "Добавляет атмосферные эффекты дождливой погоды.";
+                case "EnvironmentSnow" -> "Добавляет снежную атмосферу и визуальное накопление снега.";
+                case "Keystrokes" -> "Показывает на экране нажатые клавиши движения.";
+                case "ArmorHUD" -> "Показывает надетую броню и её прочность.";
+                case "TotemHUD" -> "Показывает количество тотемов в инвентаре.";
+                case "PotionHUD" -> "Показывает активные эффекты зелий и время действия.";
+                case "TargetHUD" -> "Показывает имя и здоровье сущности под прицелом.";
+                case "PlayerRadar" -> "Показывает ближайших игроков на радаре.";
+                case "ArrayList" -> "Показывает список включённых модулей.";
+                case "Watermark" -> "Отображает логотип BUSTPVP на экране.";
+                case "AutoTool" -> "Выбирает подходящий инструмент для добычи блока.";
+                case "AutoArmor" -> "Автоматически надевает более прочную броню.";
+                case "AutoFish" -> "Автоматизирует действия во время рыбалки.";
+                case "InventoryCleaner" -> "Помогает убирать ненужные предметы из инвентаря.";
+                case "InventoryMove" -> "Позволяет двигаться, когда открыт инвентарь.";
+                case "AutoReconnect" -> "Пытается подключиться снова после разрыва соединения.";
+                case "Waypoints" -> "Сохраняет и показывает координатные метки.";
+                case "OreESP" -> "Подсвечивает выбранные виды руды.";
+                case "CaveESP" -> "Выделяет пространства пещер.";
+                case "ItemESP" -> "Подсвечивает предметы, лежащие на земле.";
+                case "ShulkerPreview" -> "Показывает содержимое шалкерового ящика.";
+                case "ChunkBorders" -> "Отображает границы чанков.";
+                case "AutoGG" -> "Отправляет заданное сообщение после матча.";
+                case "AutoCommand" -> "Запускает заданные команды по нажатию клавиш.";
+                case "ModuleSearch" -> "Позволяет находить модули по названию.";
+                case "ColorSettings" -> "Позволяет менять цвета меню и модулей.";
+                case "MenuAnimations" -> "Настраивает анимации интерфейса.";
+                case "Notifications" -> "Настраивает уведомления о включении модулей.";
+                case "ConfigManager" -> "Сохраняет и загружает настройки клиента.";
+                case "Language" -> "Выбирает язык интерфейса.";
+                default -> description;
+            };
+        }
         public Category category() { return category; }
         public boolean implemented() { return implemented; }
         public boolean enabled() { return enabled; }
