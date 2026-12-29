@@ -73,29 +73,48 @@ public final class HudOverlayRenderer {
                 draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
             }
 
+            // Direction indicators for players within 128 blocks, positioned just above the crosshair.
             ModuleManager.ClientModule radar = ModuleManager.getModule("PlayerRadar");
             if (radar != null && radar.enabled() && client.world != null) {
-                var nearbyPlayers = client.world.getPlayers().stream()
+                int centerX = client.getWindow().getScaledWidth() / 2;
+                int centerY = client.getWindow().getScaledHeight() / 2;
+                var targets = client.world.getPlayers().stream()
                     .filter(player -> player != client.player && player.isAlive())
-                    .filter(player -> client.player.distanceTo(player) <= 48.0F)
+                    .filter(player -> client.player.distanceTo(player) <= 128.0F)
                     .sorted((a, b) -> Double.compare(
                         client.player.distanceTo(a), client.player.distanceTo(b)))
-                    .limit(8)
+                    .limit(16)
                     .toList();
-                int radarX = 8;
-                int radarY = 36;
-                if (!nearbyPlayers.isEmpty()) {
-                    draw.fill(radarX - 4, radarY - 4, radarX + 154, radarY + nearbyPlayers.size() * 13 + 5,
-                        0xA8201E2B);
-                    draw.drawText(client.textRenderer, "Игроки рядом", radarX, radarY, 0xFFD9C7FF, true);
-                    radarY += 14;
-                    for (var player : nearbyPlayers) {
-                        String entry = player.getName().getString() + "  "
-                            + String.format(java.util.Locale.ROOT, "%.1f м",
-                                client.player.distanceTo(player));
-                        draw.drawText(client.textRenderer, entry, radarX, radarY, 0xFFFFFFFF, true);
-                        radarY += 13;
+
+                for (var player : targets) {
+                    var delta = player.getPos().subtract(client.player.getPos());
+                    double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                    double targetYaw = Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0;
+                    double yawDifference = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
+                        (float) (targetYaw - client.player.getYaw())));
+                    double targetPitch = -Math.toDegrees(Math.atan2(
+                        player.getEyeY() - client.player.getEyeY(), Math.max(0.001, horizontal)));
+                    double pitchDifference = targetPitch - client.player.getPitch();
+
+                    int markerX = centerX + (int) (Math.sin(yawDifference) * 118.0);
+                    int markerY = centerY - 38 + (int) Math.max(-24.0, Math.min(24.0, pitchDifference * 1.2));
+                    String arrow;
+                    if (Math.abs(Math.sin(yawDifference)) < 0.25) {
+                        arrow = pitchDifference > 12.0 ? "↓" : pitchDifference < -12.0 ? "↑" : "▲";
+                    } else if (Math.sin(yawDifference) < 0.0) {
+                        arrow = pitchDifference > 18.0 ? "↙" : pitchDifference < -18.0 ? "↖" : "←";
+                    } else {
+                        arrow = pitchDifference > 18.0 ? "↘" : pitchDifference < -18.0 ? "↗" : "→";
                     }
+
+                    String distance = String.format(java.util.Locale.ROOT, "%.0fm",
+                        client.player.distanceTo(player));
+                    int arrowWidth = client.textRenderer.getWidth(arrow);
+                    int distanceWidth = client.textRenderer.getWidth(distance);
+                    draw.fill(markerX - Math.max(arrowWidth, distanceWidth) / 2 - 4, markerY - 3,
+                        markerX + Math.max(arrowWidth, distanceWidth) / 2 + 4, markerY + 23, 0xB8201E2B);
+                    draw.drawCenteredTextWithShadow(client.textRenderer, arrow, markerX, markerY, 0xFFFF6B6B);
+                    draw.drawCenteredTextWithShadow(client.textRenderer, distance, markerX, markerY + 11, 0xFFFFFFFF);
                 }
             }
 
