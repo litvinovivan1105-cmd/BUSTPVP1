@@ -41,6 +41,17 @@ public final class EntityEspRenderer {
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
 
+        ModuleManager.ClientModule chunkBorders = ModuleManager.getModule("ChunkBorders");
+        if (chunkBorders != null && chunkBorders.enabled()) {
+            int chunkX = client.player.getBlockX() >> 4;
+            int chunkZ = client.player.getBlockZ() >> 4;
+            double minX = chunkX * 16.0;
+            double minZ = chunkZ * 16.0;
+            Box chunkBox = new Box(minX, client.world.getBottomY(), minZ,
+                minX + 16.0, client.world.getTopY(), minZ + 16.0);
+            GizmoDrawing.box(chunkBox, DrawStyle.stroked(0xFFB58CFF, 1.2F));
+        }
+
         for (Entity entity : client.world.getEntities()) {
             if (entity == client.player || entity.isRemoved() || !entity.isAlive()) continue;
 
