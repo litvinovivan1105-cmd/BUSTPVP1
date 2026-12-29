@@ -4,7 +4,6 @@ import com.bustpvp.client.module.ModuleManager;
 import com.bustpvp.client.module.ModuleManager.ClientModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -18,7 +17,7 @@ import java.util.Map;
 public final class BindManager {
     private static final Map<String, Integer> BINDS = new HashMap<>();
     private static final Map<String, Boolean> PRESSED = new HashMap<>();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("pulse-binds.txt");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-binds.txt");
 
     private BindManager() {}
 
@@ -42,8 +41,9 @@ public final class BindManager {
     }
 
     public static boolean handleChat(String message, MinecraftClient client) {
-        if (!message.toLowerCase(Locale.ROOT).startsWith(".bind")) return false;
-        String[] args = message.trim().split("\\s+");
+        String trimmed = message.trim();
+        if (!(trimmed.equalsIgnoreCase(".bind") || trimmed.toLowerCase(Locale.ROOT).startsWith(".bind "))) return false;
+        String[] args = trimmed.split("\\s+");
         if (args.length == 1) {
             reply(client, "Использование: .bind <модуль> <кнопка> | .bind list | .bind clear <модуль>");
             return true;
@@ -180,6 +180,6 @@ public final class BindManager {
     }
 
     private static void reply(MinecraftClient client, String message) {
-        if (client.player != null) client.player.sendMessage(Text.literal("§d[Pulse] §f" + message), false);
+        if (client.player != null) client.player.sendMessage(Text.literal("§b[BUSTPVP] §f" + message), false);
     }
 }
