@@ -3,6 +3,7 @@ package com.bustpvp.client.gui;
 import com.bustpvp.client.module.ModuleManager;
 import com.bustpvp.client.module.ModuleManager.Category;
 import com.bustpvp.client.module.ModuleManager.ClientModule;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -83,9 +84,11 @@ public class ClickGui extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() != 0) return super.mouseClicked(click, doubled);
 
+        double mouseX = click.x();
+        double mouseY = click.y();
         int x = left();
         int y = top();
 
@@ -109,7 +112,7 @@ public class ClickGui extends Screen {
             moduleY += 40;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
