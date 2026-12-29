@@ -4,6 +4,7 @@ import com.bustpvp.client.gui.ClickGui;
 import com.bustpvp.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.option.KeyBinding;
@@ -28,6 +29,13 @@ public class BUSTPVPClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModuleManager.registerDefaults();
         loadCommands();
+        BindManager.load();
+        ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
+            if (message.trim().toLowerCase(java.util.Locale.ROOT).startsWith(".bind")) {
+                return !BindManager.handleChat(message, net.minecraft.client.MinecraftClient.getInstance());
+            }
+            return true;
+        });
 
         openMenu = KeyBindingHelper.registerKeyBinding(
             new KeyBinding(
@@ -73,6 +81,7 @@ public class BUSTPVPClient implements ClientModInitializer {
                 }
             }
 
+            BindManager.tick(client);
             ModuleManager.onClientTick(client);
         });
     }
