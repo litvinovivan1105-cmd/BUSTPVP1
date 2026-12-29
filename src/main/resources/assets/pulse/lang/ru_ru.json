@@ -1,3 +1,13 @@
 {
-  "key.pulse.menu": "Открыть меню Pulse"
+  "key.pulse.menu": "Открыть меню Pulse",
+  "key.pulse.command_slot_1": "Команда — слот 1",
+  "key.pulse.command_slot_2": "Команда — слот 2",
+  "key.pulse.command_slot_3": "Команда — слот 3",
+  "key.pulse.command_slot_4": "Команда — слот 4",
+  "key.pulse.command_slot_5": "Команда — слот 5",
+  "key.pulse.command_slot_6": "Команда — слот 6",
+  "key.pulse.command_slot_7": "Команда — слот 7",
+  "key.pulse.command_slot_8": "Команда — слот 8",
+  "key.pulse.command_slot_9": "Команда — слот 9",
+  "key.pulse.command_slot_10": "Команда — слот 10"
 }
