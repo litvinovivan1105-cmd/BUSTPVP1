@@ -80,10 +80,10 @@ public final class HudOverlayRenderer {
                 int centerY = client.getWindow().getScaledHeight() / 2;
                 var targets = client.world.getPlayers().stream()
                     .filter(player -> player != client.player && player.isAlive())
-                    .filter(player -> client.player.distanceTo(player) <= 128.0F)
+                    .filter(player -> client.player.distanceTo(player) <= ModuleSettings.number("PlayerRadar", "range", 128))
                     .sorted((a, b) -> Double.compare(
                         client.player.distanceTo(a), client.player.distanceTo(b)))
-                    .limit(16)
+                    .limit((long) ModuleSettings.number("PlayerRadar", "maxPlayers", 16))
                     .toList();
 
                 for (var player : targets) {
@@ -126,9 +126,9 @@ public final class HudOverlayRenderer {
                 int centerY = client.getWindow().getScaledHeight() / 2;
                 var targets = client.world.getPlayers().stream()
                     .filter(player -> player != client.player && player.isAlive())
-                    .filter(player -> client.player.distanceTo(player) <= 128.0F)
+                    .filter(player -> client.player.distanceTo(player) <= ModuleSettings.number("PlayerArrows", "range", 128))
                     .sorted((a, b) -> Double.compare(client.player.distanceTo(a), client.player.distanceTo(b)))
-                    .limit(16).toList();
+                    .limit((long) ModuleSettings.number("PlayerArrows", "maxPlayers", 16)).toList();
                 for (var player : targets) {
                     var delta = new net.minecraft.util.math.Vec3d(player.getX() - client.player.getX(), player.getY() - client.player.getY(), player.getZ() - client.player.getZ());
                     double yaw = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
