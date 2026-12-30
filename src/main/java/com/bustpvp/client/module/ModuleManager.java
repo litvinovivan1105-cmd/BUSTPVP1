@@ -644,8 +644,18 @@ public final class ModuleManager {
             if (client.player != null) {
                 boolean sprintModuleEnabled = (toggleSprint != null && toggleSprint.enabled())
                     || (autoSprint != null && autoSprint.enabled());
-                boolean sprint = sprintModuleEnabled && client.player.forwardSpeed > 0.0F
-                    && !client.player.isSneaking() && client.player.getHungerManager().getFoodLevel() > 6;
+                boolean movingForward = client.player.forwardSpeed > 0.0F;
+                boolean movingAnyDirection = movingForward || Math.abs(client.player.sidewaysSpeed) > 0.01F;
+                boolean alwaysMode = (autoSprint != null && autoSprint.enabled()
+                    && "Всегда при движении".equals(ModuleSettings.mode("AutoSprint", "sprintMode", "Обычный")))
+                    || (toggleSprint != null && toggleSprint.enabled()
+                    && "Удерживать".equals(ModuleSettings.mode("ToggleSprint", "sprintMode", "Обычный")));
+                boolean stopWhileUsing = autoSprint != null && autoSprint.enabled()
+                    && ModuleSettings.bool("AutoSprint", "stopWhileUsing", true)
+                    && client.player.isUsingItem();
+                boolean sprint = sprintModuleEnabled && (alwaysMode ? movingAnyDirection : movingForward)
+                    && !stopWhileUsing && !client.player.isSneaking()
+                    && client.player.getHungerManager().getFoodLevel() > 6;
                 if (sprintModuleEnabled) {
                     client.options.sprintKey.setPressed(sprint);
                 }
