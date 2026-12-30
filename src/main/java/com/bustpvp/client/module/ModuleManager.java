@@ -420,8 +420,8 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("TimeChanger", "Locally customize visible world time", Category.WORLD, false));
         MODULES.add(new ClientModule("SpawnProximity", "Show nearby entity spawn indicators", Category.WORLD, false));
         MODULES.add(new ClientModule("SoundESP", "Visualize the direction of selected sounds", Category.VISUALS, false));
-        MODULES.add(new ClientModule("FriendList", "Manage trusted player names", Category.MISC, false));
-        MODULES.add(new ClientModule("EnemyList", "Manage marked player names", Category.MISC, false));
+        MODULES.add(new ClientModule("FriendList", "Manage trusted player names", Category.MISC, true));
+        MODULES.add(new ClientModule("EnemyList", "Manage marked player names", Category.MISC, true));
         MODULES.add(new ClientModule("AutoToolTip", "Show extra item information in tooltips", Category.HUD, true));
     }
 
