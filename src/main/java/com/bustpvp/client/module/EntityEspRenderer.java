@@ -156,7 +156,7 @@ public final class EntityEspRenderer {
                 && !(renderHitboxes && entity instanceof LivingEntity)) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
-            double allowedRange = entity instanceof ItemEntity && !renderEntities
+            double allowedRange = entity instanceof ItemEntity && renderItems
                 ? itemRange : entityRange;
             if (distanceSquared > allowedRange * allowedRange) continue;
             if (entity instanceof PlayerEntity
