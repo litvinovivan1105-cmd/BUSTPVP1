@@ -280,7 +280,9 @@ public final class HudOverlayRenderer {
                     if (ModuleSettings.bool("NameTags", "showHealth", true)) {
                         label += String.format(java.util.Locale.ROOT, "  %.1f❤", player.getHealth());
                     }
-                    label += String.format(java.util.Locale.ROOT, "  %.0fm", client.player.distanceTo(player));
+                    if (ModuleSettings.bool("NameTags", "showDistance", true)) {
+                        label += String.format(java.util.Locale.ROOT, "  %.0fm", client.player.distanceTo(player));
+                    }
                     int textWidth = (int)(client.textRenderer.getWidth(label) * scale);
                     int right = client.getWindow().getScaledWidth() - 8;
                     int rowHeight = Math.max(12, (int)(12 * scale));
