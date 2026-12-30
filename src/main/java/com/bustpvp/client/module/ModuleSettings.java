@@ -133,6 +133,25 @@ public final class ModuleSettings {
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
         add("PlayerRadar", slider("range", "Радиус радара", 128, 16, 256, 16),
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
+        add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
+            mode("format", "Формат координат", 0, "XYZ", "Округлённые блоки"));
+        add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
+        add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
+        add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"));
+        add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"));
+        add("ClockHUD", mode("clockType", "Тип времени", 0, "Игровое", "Реальное"));
+    }
+
+    public static boolean bool(String moduleName, String key, boolean fallback) {
+        return SETTINGS.getOrDefault(moduleName, List.of()).stream()
+            .filter(setting -> setting.key().equals(key) && setting.kind() == Kind.TOGGLE)
+            .map(Setting::booleanValue).findFirst().orElse(fallback);
+    }
+
+    public static String mode(String moduleName, String key, String fallback) {
+        return SETTINGS.getOrDefault(moduleName, List.of()).stream()
+            .filter(setting -> setting.key().equals(key) && setting.kind() == Kind.MODE)
+            .map(Setting::modeValue).findFirst().orElse(fallback);
     }
 
     public static double number(String moduleName, String key, double fallback) {
