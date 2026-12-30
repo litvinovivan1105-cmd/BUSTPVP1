@@ -514,8 +514,10 @@ public final class ModuleManager {
         }
 
         ClientModule autoTotem = getModule("AutoTotem");
+        double totemHealthThreshold = ModuleSettings.number("AutoTotem", "healthThreshold", 20.0);
         if (autoTotem != null && autoTotem.enabled() && client.player != null
             && client.interactionManager != null && client.currentScreen == null
+            && client.player.getHealth() <= totemHealthThreshold
             && !client.player.getOffHandStack().isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) {
             int totemSlot = -1;
             for (int slot = 0; slot < 36; slot++) {
