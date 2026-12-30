@@ -135,11 +135,16 @@ public final class EntityEspRenderer {
                 boolean chestBlock = block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST;
                     boolean enderChestBlock = block == Blocks.ENDER_CHEST;
                     boolean barrelBlock = block == Blocks.BARREL;
-                    boolean allowedByStorage = storageModule != null && storageModule.enabled()
+                    double blockDistanceSquared = client.player.squaredDistanceTo(Vec3d.ofCenter(pos));
+                    double storageModuleRange = ModuleSettings.number("StorageESP", "range", 32);
+                    double chestModuleRange = ModuleSettings.number("ChestESP", "range", 32);
+                    boolean withinStorageRange = blockDistanceSquared <= storageModuleRange * storageModuleRange;
+                    boolean withinChestRange = blockDistanceSquared <= chestModuleRange * chestModuleRange;
+                    boolean allowedByStorage = storageModule != null && storageModule.enabled() && withinStorageRange
                         && ((chestBlock && ModuleSettings.bool("StorageESP", "showChests", true))
                         || (enderChestBlock && ModuleSettings.bool("StorageESP", "showEnderChests", true))
                         || (barrelBlock && ModuleSettings.bool("StorageESP", "showBarrels", true)));
-                    boolean allowedByChest = chestModule != null && chestModule.enabled() && chestBlock;
+                    boolean allowedByChest = chestModule != null && chestModule.enabled() && withinChestRange && chestBlock;
                     if (allowedByStorage || allowedByChest) found.add(pos.toImmutable());
                 }
                 cachedStorages = List.copyOf(found);
