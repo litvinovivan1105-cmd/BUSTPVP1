@@ -184,7 +184,8 @@ public final class ModuleSettings {
         add("TotemHUD", toggle("showLabel", "Показывать подпись Totems", true),
             mode("color", "Цвет счётчика", 0, "Золотой", "Фиолетовый", "Белый", "Зелёный"));
         add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"),
-            toggle("showDegrees", "Показывать угол поворота", true));
+            toggle("showDegrees", "Показывать угол поворота", true),
+            toggle("showLabel", "Показывать подпись", true));
         add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"),
             mode("precision", "Точность", 1, "Целые", "Два знака"),
             toggle("showLabel", "Показывать подпись", true));
