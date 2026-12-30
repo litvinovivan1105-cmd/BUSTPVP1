@@ -579,7 +579,7 @@ public final class ModuleManager {
             if (step != null && step.enabled() && client.player.isOnGround()
                 && client.player.horizontalCollision && stepCooldownTicks <= 0) {
                 double height = ModuleSettings.number("Step", "height", 1.0);
-                double jumpVelocity = height >= 2.0 ? 0.42 : 0.42;
+                double jumpVelocity = Math.sqrt(2.0 * 0.08 * height);
                 var velocity = client.player.getVelocity();
                 client.player.setVelocity(velocity.x, jumpVelocity, velocity.z);
                 stepCooldownTicks = (int) ModuleSettings.number("Step", "cooldownTicks", 4);
