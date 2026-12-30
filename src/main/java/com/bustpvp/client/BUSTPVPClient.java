@@ -2,6 +2,7 @@ package com.bustpvp.client;
 
 import com.bustpvp.client.gui.ClickGui;
 import com.bustpvp.client.module.ModuleManager;
+import com.bustpvp.client.module.ModuleSettings;
 import com.bustpvp.client.module.EntityEspRenderer;
 import com.bustpvp.client.module.HudOverlayRenderer;
 import com.bustpvp.client.module.WaypointManager;
@@ -37,6 +38,7 @@ public class BUSTPVPClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModuleManager.registerDefaults();
         ModuleManager.loadStates();
+        ModuleSettings.load();
         EntityEspRenderer.register();
         HudOverlayRenderer.register();
         WaypointManager.register();
