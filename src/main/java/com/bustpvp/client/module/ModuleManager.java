@@ -77,7 +77,7 @@ public final class ModuleManager {
                 case "KillEffect" -> "Эффект убийства";
                 case "TriggerBot" -> "Триггер-бот";
                 case "ESPEntity" -> "ESP сущностей";
-                case "StorageESP" -> "ESP хранилищ";
+                case "StorageESP", "ChestESP" -> "ESP хранилищ";
                 case "BlockESP" -> "ESP блоков";
                 case "Tracers" -> "Трассеры";
                 case "Chams" -> "Подсветка моделей";
@@ -178,7 +178,7 @@ public final class ModuleManager {
                 case "KillEffect" -> "Создаёт визуальные частицы при успешном попадании по цели.";
                 case "TriggerBot" -> "Атакует игрока, на которого направлен прицел.";
                 case "ESPEntity" -> "Подсвечивает игроков, мобов, животных, предметы и снаряды.";
-                case "StorageESP" -> "Подсвечивает сундуки, эндер-сундуки и бочки.";
+                case "StorageESP", "ChestESP" -> "Подсвечивает сундуки, эндер-сундуки и бочки.";
                 case "BlockESP" -> "Подсвечивает выбранные типы блоков.";
                 case "Tracers" -> "Рисует линии к выбранным сущностям и предметам.";
                 case "Chams" -> "Меняет отображение и цвет моделей сущностей.";
@@ -330,6 +330,7 @@ public final class ModuleManager {
         // Visuals — planned modules (shown as Coming soon until their rendering is implemented)
         MODULES.add(new ClientModule("ESPEntity", "Highlight players, mobs, animals, dropped items and projectiles; separate colors and range", Category.VISUALS, true));
         MODULES.add(new ClientModule("StorageESP", "Highlight nearby chests, ender chests and barrels", Category.VISUALS, true));
+        MODULES.add(new ClientModule("ChestESP", "Highlight nearby chests and containers", Category.VISUALS, true));
         MODULES.add(new ClientModule("BlockESP", "Highlight selected block types", Category.VISUALS, false));
         MODULES.add(new ClientModule("Tracers", "Draw lines to selected entities and dropped items", Category.VISUALS, false));
         MODULES.add(new ClientModule("Chams", "Colored entity model rendering", Category.VISUALS, false));
@@ -463,7 +464,7 @@ public final class ModuleManager {
                 previousGamma = client.options.getGamma().getValue();
                 fullbrightApplied = true;
             }
-            client.options.getGamma().setValue(16.0);
+            client.options.getGamma().setValue(ModuleSettings.number("Fullbright", "gamma", 16.0));
         } else if (fullbrightApplied && client.options != null) {
             client.options.getGamma().setValue(previousGamma);
             fullbrightApplied = false;
