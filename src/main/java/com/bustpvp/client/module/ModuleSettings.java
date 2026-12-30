@@ -197,6 +197,7 @@ public final class ModuleSettings {
         add("NoSlow", toggle("whileUsing", "При использовании предмета", true),
             toggle("whileBlocking", "При блокировании щитом", true));
         add("ClockHUD", mode("clockType", "Тип времени", 0, "Игровое", "Реальное"),
+            mode("timeFormat", "Формат времени", 0, "24 часа", "12 часов"),
             toggle("showSeconds", "Показывать секунды", true),
             toggle("showLabel", "Показывать подпись", true));
     }
