@@ -342,7 +342,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("StorageESP", "Highlight nearby chests, ender chests and barrels", Category.VISUALS, true));
         MODULES.add(new ClientModule("ChestESP", "Highlight nearby chests and containers", Category.VISUALS, true));
         MODULES.add(new ClientModule("BlockESP", "Highlight selected block types", Category.VISUALS, false));
-        MODULES.add(new ClientModule("Tracers", "Draw lines to selected entities and dropped items", Category.VISUALS, false));
+        MODULES.add(new ClientModule("Tracers", "Draw screen-space lines to selected players and dropped items", Category.VISUALS, true));
         MODULES.add(new ClientModule("Chams", "Colored entity model rendering", Category.VISUALS, false));
         MODULES.add(new ClientModule("SkeletonESP", "Display player skeleton overlays", Category.VISUALS, false));
         MODULES.add(new ClientModule("LogoutSpots", "Mark the last known positions of disconnected players", Category.VISUALS, false));
