@@ -60,7 +60,12 @@ public final class EntityEspRenderer {
         boolean renderHitboxes = hitboxModule != null && hitboxModule.enabled();
         boolean renderChunks = chunkModule != null && chunkModule.enabled();
         boolean renderOres = oreModule != null && oreModule.enabled();
-        boolean renderStorage = storageModule != null && storageModule.enabled();
+        ModuleManager.ClientModule chestModule = ModuleManager.getModule("ChestESP");
+        boolean renderStorage = (storageModule != null && storageModule.enabled())
+            || (chestModule != null && chestModule.enabled());
+        double entityRange = ModuleSettings.number("ESPEntity", "range", maxDistance);
+        double storageRange = ModuleSettings.number("ChestESP", "range",
+            ModuleSettings.number("StorageESP", "range", 64));
         if ((!renderEntities && !renderItems && !renderHitboxes && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
@@ -115,10 +120,15 @@ public final class EntityEspRenderer {
                 || cachedStorageCenter.getSquaredDistance(center) > 16 || storageScanCooldown-- <= 0) {
                 List<BlockPos> found = new ArrayList<>();
                 BlockPos.Mutable pos = new BlockPos.Mutable();
-                for (int dx = -8; dx <= 8; dx++) for (int dy = -6; dy <= 6; dy++) for (int dz = -8; dz <= 8; dz++) {
+                int radius = Math.max(4, Math.min(16, (int) Math.ceil(storageRange)));
+                for (int dx = -radius; dx <= radius; dx++)
+                    for (int dy = -Math.min(6, radius); dy <= Math.min(6, radius); dy++)
+                        for (int dz = -radius; dz <= radius; dz++) {
                     pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     var block = client.world.getBlockState(pos).getBlock();
-                    if (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
+                    if (client.player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(storage))
+                    > storageRange * storageRange) continue;
+                if (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
                         || block == Blocks.ENDER_CHEST || block == Blocks.BARREL) {
                         found.add(pos.toImmutable());
                     }
@@ -142,7 +152,11 @@ public final class EntityEspRenderer {
                 && !(renderHitboxes && entity instanceof LivingEntity)) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
-            if (distanceSquared > maxDistance * maxDistance) continue;
+            if (distanceSquared > entityRange * entityRange) continue;
+            if (entity instanceof PlayerEntity
+                && !ModuleSettings.bool("ESPEntity", "showPlayers", true)) continue;
+            if (!(entity instanceof PlayerEntity) && entity instanceof LivingEntity
+                && !ModuleSettings.bool("ESPEntity", "showMobs", true)) continue;
 
             int color;
 
