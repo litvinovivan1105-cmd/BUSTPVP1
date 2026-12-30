@@ -86,6 +86,7 @@ public final class ModuleManager {
                 case "Trajectories" -> "Траектории";
                 case "HitParticles" -> "Частицы попаданий";
                 case "Zoom" -> "Приближение";
+                case "Crosshair" -> "Настраиваемый прицел";
                 case "FreeLook" -> "Свободный обзор";
                 case "Fog" -> "Туман";
                 case "Aurora" -> "Северное сияние";
@@ -187,6 +188,7 @@ public final class ModuleManager {
                 case "Trajectories" -> "Показывает предполагаемую траекторию снарядов.";
                 case "HitParticles" -> "Добавляет визуальные частицы при попадании.";
                 case "Zoom" -> "Приближает изображение камеры.";
+                case "Crosshair" -> "Настраивает форму, размер и цвет прицела.";
                 case "FreeLook" -> "Позволяет осматриваться независимо от направления движения.";
                 case "Fog" -> "Настраивает дальность и цвет тумана.";
                 case "Aurora" -> "Добавляет визуальный эффект северного сияния.";
@@ -339,6 +341,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Trajectories", "Preview projectile trajectories", Category.VISUALS, false));
         MODULES.add(new ClientModule("HitParticles", "Custom hit particle effects", Category.VISUALS, false));
         MODULES.add(new ClientModule("Zoom", "Camera zoom", Category.VISUALS, true));
+        MODULES.add(new ClientModule("Crosshair", "Configurable crosshair shape, size and color", Category.VISUALS, true));
         MODULES.add(new ClientModule("FreeLook", "Look around independently of movement direction", Category.VISUALS, false));
         MODULES.add(new ClientModule("Fog", "Custom fog distance and color", Category.VISUALS, false));
         MODULES.add(new ClientModule("SkyShader", "Custom sky colors, stars and atmosphere", Category.VISUALS, true));
