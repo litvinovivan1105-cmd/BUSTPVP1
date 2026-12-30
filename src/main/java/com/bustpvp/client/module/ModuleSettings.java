@@ -195,7 +195,9 @@ public final class ModuleSettings {
             slider("cooldownTicks", "Задержка", 4, 1, 10, 1));
         add("NoSlow", toggle("whileUsing", "При использовании предмета", true),
             toggle("whileBlocking", "При блокировании щитом", true));
-        add("ClockHUD", mode("clockType", "Тип времени", 0, "Игровое", "Реальное"));
+        add("ClockHUD", mode("clockType", "Тип времени", 0, "Игровое", "Реальное"),
+            toggle("showSeconds", "Показывать секунды", true),
+            toggle("showLabel", "Показывать подпись", true));
     }
 
     public static boolean bool(String moduleName, String key, boolean fallback) {
