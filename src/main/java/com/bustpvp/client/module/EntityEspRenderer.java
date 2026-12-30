@@ -124,7 +124,7 @@ public final class EntityEspRenderer {
                 || cachedStorageCenter.getSquaredDistance(center) > 16 || storageScanCooldown-- <= 0) {
                 List<BlockPos> found = new ArrayList<>();
                 BlockPos.Mutable pos = new BlockPos.Mutable();
-                int radius = Math.max(4, Math.min(16, (int) Math.ceil(storageRange)));
+                int radius = Math.max(4, Math.min(32, (int) Math.ceil(storageRange)));
                 for (int dx = -radius; dx <= radius; dx++)
                     for (int dy = -Math.min(6, radius); dy <= Math.min(6, radius); dy++)
                         for (int dz = -radius; dz <= radius; dz++) {
@@ -132,10 +132,15 @@ public final class EntityEspRenderer {
                     var block = client.world.getBlockState(pos).getBlock();
                     if (client.player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos))
                     > storageRange * storageRange) continue;
-                if (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
-                        || block == Blocks.ENDER_CHEST || block == Blocks.BARREL) {
-                        found.add(pos.toImmutable());
-                    }
+                boolean chestBlock = block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST;
+                    boolean enderChestBlock = block == Blocks.ENDER_CHEST;
+                    boolean barrelBlock = block == Blocks.BARREL;
+                    boolean allowedByStorage = storageModule != null && storageModule.enabled()
+                        && ((chestBlock && ModuleSettings.bool("StorageESP", "showChests", true))
+                        || (enderChestBlock && ModuleSettings.bool("StorageESP", "showEnderChests", true))
+                        || (barrelBlock && ModuleSettings.bool("StorageESP", "showBarrels", true)));
+                    boolean allowedByChest = chestModule != null && chestModule.enabled() && chestBlock;
+                    if (allowedByStorage || allowedByChest) found.add(pos.toImmutable());
                 }
                 cachedStorages = List.copyOf(found);
                 cachedStorageWorld = client.world;
