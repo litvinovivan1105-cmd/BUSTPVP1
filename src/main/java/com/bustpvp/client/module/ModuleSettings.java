@@ -172,7 +172,8 @@ public final class ModuleSettings {
         add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
             mode("format", "Формат координат", 0, "XYZ", "Округлённые блоки"));
         add("ArmorHUD", toggle("showName", "Название предмета", true),
-            toggle("showDurability", "Прочность в процентах", true));
+            toggle("showDurability", "Прочность в процентах", true),
+            toggle("showEmptySlots", "Показывать пустые слоты", false));
         add("PotionHUD", toggle("showDuration", "Время эффекта", true),
             toggle("showAmplifier", "Уровень эффекта", true));
         add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
