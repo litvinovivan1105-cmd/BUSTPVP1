@@ -146,8 +146,15 @@ public final class EntityEspRenderer {
 
             int color;
 
-            if (entity instanceof PlayerEntity) {
-                color = 0xFFFF4050;
+            if (entity instanceof PlayerEntity player) {
+                String playerName = player.getName().getString();
+                if (PlayerLists.isFriend(playerName)) {
+                    color = 0xFF45E879;
+                } else if (PlayerLists.isEnemy(playerName)) {
+                    color = 0xFFFF3D5A;
+                } else {
+                    color = 0xFFFFA34D;
+                }
             } else if (entity instanceof ItemEntity) {
                 color = 0xFFFFC832;
             } else if (entity instanceof ProjectileEntity) {
