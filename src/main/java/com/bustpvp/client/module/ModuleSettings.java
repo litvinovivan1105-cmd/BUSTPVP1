@@ -141,6 +141,7 @@ public final class ModuleSettings {
         add("AutoGG", mode("message", "Сообщение", 0, "GG", "EZ", "WP", "Good game"),
             slider("delayTicks", "Задержка", 0, 0, 100, 5));
         add("AutoFish", slider("recastDelay", "Задержка перезаброса", 10, 1, 40, 1),
+            toggle("autoRecast", "Автоматический перезаброс", true),
             toggle("soundAlert", "Звуковое уведомление", false));
         add("AutoRespawn", slider("delayTicks", "Задержка возрождения", 0, 0, 100, 5));
         add("AutoLeave", slider("healthThreshold", "Порог здоровья", 4.0, 1.0, 20.0, 1.0));
