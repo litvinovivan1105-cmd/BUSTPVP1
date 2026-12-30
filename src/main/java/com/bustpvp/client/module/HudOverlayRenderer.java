@@ -141,6 +141,68 @@ public final class HudOverlayRenderer {
                 }
             }
 
+            // 2D tracers: lines from the lower screen edge toward nearby targets.
+            ModuleManager.ClientModule tracers = ModuleManager.getModule("Tracers");
+            if (tracers != null && tracers.enabled() && client.world != null) {
+                int width = client.getWindow().getScaledWidth();
+                int height = client.getWindow().getScaledHeight();
+                int originX = width / 2;
+                int originY = height - 4;
+                double range = ModuleSettings.number("Tracers", "range", 128);
+                if (ModuleSettings.bool("Tracers", "players", true)) {
+                    for (var player : client.world.getPlayers()) {
+                        if (player == client.player || !player.isAlive()
+                            || client.player.distanceTo(player) > range) continue;
+                        double yaw = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
+                            (float)(Math.toDegrees(Math.atan2(player.getZ() - client.player.getZ(),
+                                player.getX() - client.player.getX())) - 90.0 - client.player.getYaw())));
+                        int targetX = originX + (int)(Math.sin(yaw) * Math.min(width * 0.42,
+                            Math.max(24, client.player.distanceTo(player) * 2.0)));
+                        int targetY = height / 2 + (int)Math.max(-height * 0.30,
+                            Math.min(height * 0.30, (client.player.getEyeY() - player.getEyeY()) * 5.0));
+                        drawHudLine(draw, originX, originY, targetX, targetY, 0xFFFF8A55);
+                    }
+                }
+                if (ModuleSettings.bool("Tracers", "items", false)) {
+                    for (var entity : client.world.getEntities()) {
+                        if (!(entity instanceof net.minecraft.entity.ItemEntity) || entity.isRemoved()
+                            || client.player.distanceTo(entity) > range) continue;
+                        double yaw = Math.toRadians(net.minecraft.util.math.MathHelper.wrapDegrees(
+                            (float)(Math.toDegrees(Math.atan2(entity.getZ() - client.player.getZ(),
+                                entity.getX() - client.player.getX())) - 90.0 - client.player.getYaw())));
+                        int targetX = originX + (int)(Math.sin(yaw) * Math.min(width * 0.42,
+                            Math.max(24, client.player.distanceTo(entity) * 2.0)));
+                        drawHudLine(draw, originX, originY, targetX, height / 2, 0xFFFFD45C);
+                    }
+                }
+            }
+
+            // NameTags HUD list: readable player tags with health and distance.
+            ModuleManager.ClientModule nameTags = ModuleManager.getModule("NameTags");
+            if (nameTags != null && nameTags.enabled() && client.world != null) {
+                int y = 34;
+                double scale = ModuleSettings.number("NameTags", "scale", 1.0);
+                var nearbyPlayers = client.world.getPlayers().stream()
+                    .filter(player -> player != client.player && player.isAlive())
+                    .sorted((a, b) -> Double.compare(client.player.distanceTo(a), client.player.distanceTo(b)))
+                    .limit(12).toList();
+                for (var player : nearbyPlayers) {
+                    String label = player.getName().getString();
+                    if (ModuleSettings.bool("NameTags", "showHealth", true)) {
+                        label += String.format(java.util.Locale.ROOT, "  %.1f❤", player.getHealth());
+                    }
+                    label += String.format(java.util.Locale.ROOT, "  %.0fm", client.player.distanceTo(player));
+                    int textWidth = (int)(client.textRenderer.getWidth(label) * scale);
+                    int right = client.getWindow().getScaledWidth() - 8;
+                    int rowHeight = Math.max(12, (int)(12 * scale));
+                    draw.fill(right - textWidth - 8, y - 2, right + 2, y + rowHeight, 0xB8201E2B);
+                    draw.fill(right - textWidth - 8, y - 2, right - textWidth - 6, y + rowHeight, 0xFFB58CFF);
+                    draw.drawText(client.textRenderer, label, right - textWidth - 4, y,
+                        0xFFFFFFFF, true);
+                    y += rowHeight + 3;
+                }
+            }
+
             ModuleManager.ClientModule coords = ModuleManager.getModule("CoordinatesHUD");
             if (coords != null && coords.enabled()) {
                 String value = "XYZ: " + (ModuleSettings.mode("CoordinatesHUD", "format", "XYZ").equals("Округлённые блоки")
@@ -261,6 +323,21 @@ public final class HudOverlayRenderer {
                 draw.drawText(client.textRenderer, details, x, y, 0xFFFFFFFF, true);
             }
         });
+    }
+
+    private static void drawHudLine(net.minecraft.client.gui.DrawContext draw,
+                                    int x1, int y1, int x2, int y2, int color) {
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        if (steps <= 0) {
+            draw.fill(x1, y1, x1 + 2, y1 + 2, color);
+            return;
+        }
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            int x = (int)Math.round(x1 + (x2 - x1) * t);
+            int y = (int)Math.round(y1 + (y2 - y1) * t);
+            draw.fill(x, y, x + 2, y + 2, color);
+        }
     }
 
     private static void drawKey(net.minecraft.client.gui.DrawContext draw, MinecraftClient client,
