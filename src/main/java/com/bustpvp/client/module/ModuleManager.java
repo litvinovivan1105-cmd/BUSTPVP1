@@ -297,6 +297,7 @@ public final class ModuleManager {
     private static int autoRespawnTicks;
     private static boolean autoLeaveTriggered;
     private static int stepCooldownTicks;
+    private static int autoJumpCooldownTicks;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
     public static void saveStates() {
@@ -619,8 +620,15 @@ public final class ModuleManager {
 
             boolean physicalJump = InputUtil.isKeyPressed(client.getWindow(),
                 client.options.jumpKey.getDefaultKey().getCode());
-            boolean jumping = autoJump != null && autoJump.enabled()
-                && client.player != null && client.currentScreen == null && client.player.isOnGround();
+            boolean autoJumpEnabled = autoJump != null && autoJump.enabled()
+                && client.player != null && client.currentScreen == null;
+            boolean jumping = autoJumpEnabled && client.player.isOnGround()
+                && autoJumpCooldownTicks <= 0;
+            if (jumping) {
+                autoJumpCooldownTicks = (int) ModuleSettings.number("AutoJump", "jumpDelay", 1);
+            }
+            if (!autoJumpEnabled) autoJumpCooldownTicks = 0;
+            if (autoJumpCooldownTicks > 0) autoJumpCooldownTicks--;
             boolean antiAfkJump = false;
             if (antiAfk != null && antiAfk.enabled() && client.player != null
                 && client.currentScreen == null) {
