@@ -163,7 +163,8 @@ public final class ModuleSettings {
         add("Keystrokes", slider("scale", "Масштаб", 1.0, 0.5, 2.0, 0.1),
             toggle("showMouse", "Показывать кнопки мыши", true));
         add("PlayerArrows", slider("range", "Дальность стрелок", 128, 16, 256, 16),
-            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
+            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1),
+            toggle("showDistance", "Показывать расстояние", true));
         add("PlayerRadar", slider("range", "Радиус радара", 128, 16, 256, 16),
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
         add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
