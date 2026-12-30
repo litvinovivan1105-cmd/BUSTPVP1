@@ -145,6 +145,7 @@ public final class ModuleSettings {
         add("AutoRespawn", slider("delayTicks", "Задержка возрождения", 0, 0, 100, 5));
         add("AutoLeave", slider("healthThreshold", "Порог здоровья", 4.0, 1.0, 20.0, 1.0));
         add("Notifications", toggle("chatMessages", "Сообщения в чате", true));
+        add("AutoTotem", slider("healthThreshold", "Порог здоровья", 20.0, 1.0, 20.0, 1.0));
         add("AutoEat", slider("foodLevel", "Порог голода", 17, 1, 20, 1),
             toggle("onlyWhenSafe", "Только в безопасном месте", false));
         add("AutoSprint", mode("sprintMode", "Режим бега", 0, "Обычный", "Всегда при движении"),
