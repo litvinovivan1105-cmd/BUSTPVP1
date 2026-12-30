@@ -215,9 +215,11 @@ public final class HudOverlayRenderer {
                         (float)(Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0 - client.player.getYaw())));
                     int x = centerX + (int)(Math.sin(yaw) * 118.0);
                     String arrow = Math.sin(yaw) < -0.25 ? "←" : Math.sin(yaw) > 0.25 ? "→" : "▲";
-                    String distance = String.format(java.util.Locale.ROOT, "%.0fm", client.player.distanceTo(player));
                     draw.drawCenteredTextWithShadow(client.textRenderer, arrow, x, centerY - 42, 0xFFFF7777);
-                    draw.drawCenteredTextWithShadow(client.textRenderer, distance, x, centerY - 30, 0xFFFFFFFF);
+                    if (ModuleSettings.bool("PlayerArrows", "showDistance", true)) {
+                        String distance = String.format(java.util.Locale.ROOT, "%.0fm", client.player.distanceTo(player));
+                        draw.drawCenteredTextWithShadow(client.textRenderer, distance, x, centerY - 30, 0xFFFFFFFF);
+                    }
                 }
             }
 
