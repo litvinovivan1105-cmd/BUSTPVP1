@@ -130,16 +130,27 @@ public final class HudOverlayRenderer {
                 && hit.getEntity() instanceof LivingEntity target && target.isAlive()) {
                 int centerX = client.getWindow().getScaledWidth() / 2;
                 int y = client.getWindow().getScaledHeight() - 52;
-                String label = target.getName().getString() + "  "
-                    + String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", target.getHealth(), target.getMaxHealth());
+                String label = target.getName().getString();
+                if (ModuleSettings.bool("TargetHUD", "showHealth", true)) {
+                    label += String.format(java.util.Locale.ROOT, "  %.1f / %.1f HP",
+                        target.getHealth(), target.getMaxHealth());
+                }
+                if (ModuleSettings.bool("TargetHUD", "showDistance", true)) {
+                    label += String.format(java.util.Locale.ROOT, "  %.1fm", client.player.distanceTo(target));
+                }
                 int width = client.textRenderer.getWidth(label);
-                draw.fill(centerX - width / 2 - 8, y - 5, centerX + width / 2 + 8, y + 17, 0xC8201E2B);
+                boolean showBar = ModuleSettings.bool("TargetHUD", "showBar", true);
+                int panelBottom = showBar ? y + 17 : y + 11;
+                draw.fill(centerX - width / 2 - 8, y - 5, centerX + width / 2 + 8, panelBottom, 0xC8201E2B);
                 draw.drawCenteredTextWithShadow(client.textRenderer, label, centerX, y, 0xFFFFFFFF);
-                int barWidth = Math.min(140, width);
-                int barLeft = centerX - barWidth / 2;
-                draw.fill(barLeft, y + 12, barLeft + barWidth, y + 15, 0xFF3A303F);
-                int healthWidth = (int)(barWidth * Math.max(0.0F, Math.min(1.0F, target.getHealth() / target.getMaxHealth())));
-                draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
+                if (showBar) {
+                    int barWidth = Math.min(140, width);
+                    int barLeft = centerX - barWidth / 2;
+                    draw.fill(barLeft, y + 12, barLeft + barWidth, y + 15, 0xFF3A303F);
+                    int healthWidth = (int)(barWidth * Math.max(0.0F,
+                        Math.min(1.0F, target.getHealth() / target.getMaxHealth())));
+                    draw.fill(barLeft, y + 12, barLeft + healthWidth, y + 15, 0xFF8FE388);
+                }
             }
 
             // Direction indicators for players within 128 blocks, positioned just above the crosshair.
