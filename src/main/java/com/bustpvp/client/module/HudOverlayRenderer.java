@@ -399,6 +399,16 @@ public final class HudOverlayRenderer {
                         }
                         if (!armorLabel.isEmpty()) draw.drawText(client.textRenderer, armorLabel, 8, y, 0xFFFFFFFF, true);
                         y -= 12;
+                    } else if (ModuleSettings.bool("ArmorHUD", "showEmptySlots", false)) {
+                        String slotName = switch (slot) {
+                            case HEAD -> "Голова";
+                            case CHEST -> "Нагрудник";
+                            case LEGS -> "Поножи";
+                            case FEET -> "Ботинки";
+                            default -> "Слот";
+                        };
+                        draw.drawText(client.textRenderer, slotName + ": пусто", 8, y, 0xFF888888, true);
+                        y -= 12;
                     }
                 }
             }
