@@ -1,0 +1,164 @@
+package com.bustpvp.client.module;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+
+/**
+ * Persistent, per-module settings used by the BUSTPVP ClickGUI.
+ * Settings are deliberately declared per module; modules do not share mutable values.
+ */
+public final class ModuleSettings {
+    public enum Kind { TOGGLE, SLIDER, MODE }
+
+    public static final class Setting {
+        private final String key;
+        private final String label;
+        private final Kind kind;
+        private final double min;
+        private final double max;
+        private final double step;
+        private final List<String> modes;
+        private double numberValue;
+        private boolean booleanValue;
+        private int modeIndex;
+
+        private Setting(String key, String label, boolean value) {
+            this.key = key; this.label = label; this.kind = Kind.TOGGLE;
+            this.booleanValue = value; this.min = 0; this.max = 1; this.step = 1; this.modes = List.of();
+        }
+        private Setting(String key, String label, double value, double min, double max, double step) {
+            this.key = key; this.label = label; this.kind = Kind.SLIDER;
+            this.numberValue = value; this.min = min; this.max = max; this.step = step; this.modes = List.of();
+        }
+        private Setting(String key, String label, int selected, String... modes) {
+            this.key = key; this.label = label; this.kind = Kind.MODE;
+            this.modes = List.of(modes); this.modeIndex = Math.max(0, Math.min(selected, this.modes.size() - 1));
+            this.min = 0; this.max = Math.max(0, this.modes.size() - 1); this.step = 1;
+        }
+
+        public String key() { return key; }
+        public String label() { return label; }
+        public Kind kind() { return kind; }
+        public boolean booleanValue() { return booleanValue; }
+        public double numberValue() { return numberValue; }
+        public double min() { return min; }
+        public double max() { return max; }
+        public List<String> modes() { return modes; }
+        public String modeValue() { return modes.isEmpty() ? "" : modes.get(modeIndex); }
+
+        public void toggle() {
+            if (kind == Kind.TOGGLE) booleanValue = !booleanValue;
+        }
+        public void cycle() {
+            if (kind == Kind.MODE && !modes.isEmpty()) modeIndex = (modeIndex + 1) % modes.size();
+        }
+        public void setFromRatio(double ratio) {
+            if (kind != Kind.SLIDER) return;
+            double clamped = Math.max(0.0, Math.min(1.0, ratio));
+            double raw = min + (max - min) * clamped;
+            numberValue = Math.max(min, Math.min(max, Math.round(raw / step) * step));
+        }
+        private String serialized() {
+            return switch (kind) {
+                case TOGGLE -> Boolean.toString(booleanValue);
+                case SLIDER -> Double.toString(numberValue);
+                case MODE -> Integer.toString(modeIndex);
+            };
+        }
+        private void read(String value) {
+            try {
+                switch (kind) {
+                    case TOGGLE -> booleanValue = Boolean.parseBoolean(value);
+                    case SLIDER -> numberValue = Math.max(min, Math.min(max, Double.parseDouble(value)));
+                    case MODE -> modeIndex = Math.max(0, Math.min(modes.size() - 1, Integer.parseInt(value)));
+                }
+            } catch (RuntimeException ignored) { }
+        }
+    }
+
+    private static final Map<String, List<Setting>> SETTINGS = new LinkedHashMap<>();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-settings.properties");
+
+    private ModuleSettings() { }
+
+    private static Setting toggle(String key, String label, boolean value) { return new Setting(key, label, value); }
+    private static Setting slider(String key, String label, double value, double min, double max, double step) {
+        return new Setting(key, label, value, min, max, step);
+    }
+    private static Setting mode(String key, String label, int selected, String... values) {
+        return new Setting(key, label, selected, values);
+    }
+    private static void add(String module, Setting... settings) {
+        SETTINGS.put(module, new ArrayList<>(List.of(settings)));
+    }
+
+    public static void registerDefaults() {
+        if (!SETTINGS.isEmpty()) return;
+        add("Fullbright", slider("gamma", "Яркость", 16, 1, 16, 1));
+        add("Zoom", slider("fov", "Угол приближения", 30, 10, 70, 1),
+            mode("smooth", "Плавность", 1, "Обычная", "Плавная"));
+        add("AutoAccept", mode("requestMode", "Тип запросов", 0, "Только TPA", "TPA и TPAHere"),
+            slider("delayTicks", "Задержка", 40, 0, 200, 5),
+            toggle("notify", "Уведомлять о принятии", true));
+        add("AutoGG", mode("message", "Сообщение", 0, "GG", "EZ", "WP", "Good game"),
+            slider("delayTicks", "Задержка", 0, 0, 100, 5));
+        add("AutoFish", slider("recastDelay", "Задержка перезаброса", 10, 1, 40, 1),
+            toggle("soundAlert", "Звуковое уведомление", false));
+        add("AutoRespawn", slider("delayTicks", "Задержка возрождения", 0, 0, 100, 5));
+        add("AutoEat", slider("foodLevel", "Порог голода", 17, 1, 20, 1),
+            toggle("onlyWhenSafe", "Только в безопасном месте", false));
+        add("AutoSprint", mode("sprintMode", "Режим бега", 0, "Обычный", "Всегда при движении"),
+            toggle("stopWhileUsing", "Останавливать при использовании предмета", true));
+        add("ToggleSprint", mode("sprintMode", "Режим бега", 0, "Обычный", "Удерживать"));
+        add("AutoWalk", mode("walkMode", "Режим ходьбы", 0, "Вперёд", "По направлению взгляда"));
+        add("AutoJump", slider("jumpDelay", "Интервал прыжка", 1, 1, 20, 1));
+        add("AntiAFK", slider("intervalSeconds", "Интервал действия", 240, 30, 600, 10),
+            mode("action", "Действие", 0, "Прыжок", "Поворот", "Прыжок и поворот"));
+        add("CommandSlots", toggle("showHints", "Показывать подсказки", true));
+        add("Keystrokes", slider("scale", "Масштаб", 1.0, 0.5, 2.0, 0.1),
+            toggle("showMouse", "Показывать кнопки мыши", true));
+        add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
+            mode("format", "Формат координат", 0, "XYZ", "Блоки"));
+        add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
+        add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
+    }
+
+    public static List<Setting> forModule(String moduleName) {
+        return SETTINGS.getOrDefault(moduleName, List.of());
+    }
+
+    public static void toggle(Setting setting) { setting.toggle(); save(); }
+    public static void cycle(Setting setting) { setting.cycle(); save(); }
+    public static void setFromRatio(Setting setting, double ratio) { setting.setFromRatio(ratio); save(); }
+
+    public static void load() {
+        registerDefaults();
+        if (!Files.exists(FILE)) return;
+        Properties properties = new Properties();
+        try (var reader = Files.newBufferedReader(FILE)) {
+            properties.load(reader);
+            SETTINGS.forEach((module, settings) -> settings.forEach(setting ->
+                setting.read(properties.getProperty(module + "." + setting.key(), setting.serialized()))));
+        } catch (IOException ignored) { }
+    }
+
+    public static void save() {
+        Properties properties = new Properties();
+        SETTINGS.forEach((module, settings) -> settings.forEach(setting ->
+            properties.setProperty(module + "." + setting.key(), setting.serialized())));
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (var writer = Files.newBufferedWriter(FILE)) {
+                properties.store(writer, "BUSTPVP per-module settings");
+            }
+        } catch (IOException ignored) { }
+    }
+}
