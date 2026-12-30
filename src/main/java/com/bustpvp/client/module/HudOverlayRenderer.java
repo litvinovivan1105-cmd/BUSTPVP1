@@ -49,6 +49,44 @@ public final class HudOverlayRenderer {
             }
 
 
+            // Crosshair: configurable reticle drawn over the vanilla crosshair.
+            ModuleManager.ClientModule crosshair = ModuleManager.getModule("Crosshair");
+            if (crosshair != null && crosshair.enabled()) {
+                int centerX = client.getWindow().getScaledWidth() / 2;
+                int centerY = client.getWindow().getScaledHeight() / 2;
+                int length = (int) ModuleSettings.number("Crosshair", "length", 6);
+                int thickness = (int) ModuleSettings.number("Crosshair", "thickness", 2);
+                int gap = (int) ModuleSettings.number("Crosshair", "gap", 3);
+                String style = ModuleSettings.mode("Crosshair", "style", "Крест");
+                String colorMode = ModuleSettings.mode("Crosshair", "color", "Белый");
+                int color = switch (colorMode) {
+                    case "Фиолетовый" -> 0xFFB58CFF;
+                    case "Красный" -> 0xFFFF6262;
+                    case "Зелёный" -> 0xFF78E08F;
+                    case "Голубой" -> 0xFF69D8FF;
+                    default -> 0xFFFFFFFF;
+                };
+                if (style.equals("Точка")) {
+                    int dotSize = Math.max(2, thickness);
+                    drawCrosshairPart(draw, centerX - dotSize / 2, centerY - dotSize / 2,
+                        dotSize, dotSize, color, ModuleSettings.bool("Crosshair", "outline", true));
+                } else {
+                    drawCrosshairPart(draw, centerX - length - gap, centerY - thickness / 2,
+                        length, thickness, color, ModuleSettings.bool("Crosshair", "outline", true));
+                    drawCrosshairPart(draw, centerX + gap, centerY - thickness / 2,
+                        length, thickness, color, ModuleSettings.bool("Crosshair", "outline", true));
+                    drawCrosshairPart(draw, centerX - thickness / 2, centerY - length - gap,
+                        thickness, length, color, ModuleSettings.bool("Crosshair", "outline", true));
+                    drawCrosshairPart(draw, centerX - thickness / 2, centerY + gap,
+                        thickness, length, color, ModuleSettings.bool("Crosshair", "outline", true));
+                    if (style.equals("Крест с точкой")) {
+                        int dotSize = Math.max(2, thickness);
+                        drawCrosshairPart(draw, centerX - dotSize / 2, centerY - dotSize / 2,
+                            dotSize, dotSize, color, ModuleSettings.bool("Crosshair", "outline", true));
+                    }
+                }
+            }
+
             ModuleManager.ClientModule watermark = ModuleManager.getModule("Watermark");
             if (watermark != null && watermark.enabled()) {
                 draw.fill(8, 8, 112, 27, 0xA8201E2B);
@@ -354,6 +392,15 @@ public final class HudOverlayRenderer {
                 draw.drawText(client.textRenderer, details, x, y, 0xFFFFFFFF, true);
             }
         });
+    }
+
+    private static void drawCrosshairPart(net.minecraft.client.gui.DrawContext draw,
+                                              int x, int y, int width, int height,
+                                              int color, boolean outline) {
+        if (outline) {
+            draw.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xD9000000);
+        }
+        draw.fill(x, y, x + width, y + height, color);
     }
 
     private static void drawHudLine(net.minecraft.client.gui.DrawContext draw,
