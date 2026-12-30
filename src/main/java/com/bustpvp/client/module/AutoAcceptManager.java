@@ -46,6 +46,7 @@ public final class AutoAcceptManager {
         long tick = client.world.getTime();
         int delay = (int) settings.stream().filter(s -> s.key().equals("delayTicks"))
             .mapToDouble(ModuleSettings.Setting::numberValue).findFirst().orElse(40);
+        if (tick == lastAcceptedTick) return;
         if (lastAcceptedTick != Long.MIN_VALUE && tick - lastAcceptedTick < delay) return;
 
         lastAcceptedTick = tick;
