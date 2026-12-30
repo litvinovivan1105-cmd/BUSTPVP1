@@ -177,6 +177,8 @@ public final class ModuleSettings {
             toggle("showAmplifier", "Уровень эффекта", true));
         add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
         add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
+        add("TotemHUD", toggle("showLabel", "Показывать подпись Totems", true),
+            mode("color", "Цвет счётчика", 0, "Золотой", "Фиолетовый", "Белый", "Зелёный"));
         add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"),
             toggle("showDegrees", "Показывать угол поворота", true));
         add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"),
