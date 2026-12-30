@@ -327,7 +327,7 @@ public final class HudOverlayRenderer {
                         ? new String[] {"↓", "←", "↑", "→"} : new String[] {"Ю", "З", "С", "В"};
                 float yaw = client.player.getYaw();
                 int index = Math.floorMod((int)Math.floor((yaw + 45.0F) / 90.0F), 4);
-                String compassText = "Направление: " + directions[index];
+                String compassText = (ModuleSettings.bool("CompassHUD", "showLabel", true) ? "Направление: " : "") + directions[index];
                 if (ModuleSettings.bool("CompassHUD", "showDegrees", true)) {
                     int degrees = Math.floorMod(Math.round(yaw), 360);
                     compassText += " (" + degrees + "°)";
