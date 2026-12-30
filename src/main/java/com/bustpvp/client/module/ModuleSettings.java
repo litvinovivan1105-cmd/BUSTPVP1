@@ -125,10 +125,6 @@ public final class ModuleSettings {
         add("CommandSlots", toggle("showHints", "Показывать подсказки", true));
         add("Keystrokes", slider("scale", "Масштаб", 1.0, 0.5, 2.0, 0.1),
             toggle("showMouse", "Показывать кнопки мыши", true));
-        add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
-            mode("format", "Формат координат", 0, "XYZ", "Блоки"));
-        add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
-        add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
         add("PlayerArrows", slider("range", "Дальность стрелок", 128, 16, 256, 16),
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
         add("PlayerRadar", slider("range", "Радиус радара", 128, 16, 256, 16),
