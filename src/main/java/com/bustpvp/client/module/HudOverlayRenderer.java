@@ -376,7 +376,7 @@ public final class HudOverlayRenderer {
                 var velocity = client.player.getVelocity();
                 double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
                 boolean kmh = ModuleSettings.mode("Speedometer", "unit", "Блок/с").equals("Км/ч");
-                double displayedSpeed = speed * (kmh ? 72.0 : 1.0);
+                double displayedSpeed = speed * (kmh ? 3.6 : 1.0);
                 String speedText = String.format(java.util.Locale.ROOT,
                     ModuleSettings.mode("Speedometer", "precision", "Два знака").equals("Целые") ? "%.0f %s" : "%.2f %s",
                     displayedSpeed, kmh ? "км/ч" : "блок/с");
