@@ -69,6 +69,7 @@ public final class ModuleManager {
                 case "ToggleSprint" -> "Авто-бег";
                 case "CommandSlots" -> "Слоты команд";
                 case "AutoRespawn" -> "Авто-возрождение";
+                case "AutoLeave" -> "Авто-выход";
                 case "AutoWalk" -> "Авто-ходьба";
                 case "AutoJump" -> "Авто-прыжок";
                 case "AutoEat" -> "Авто-еда";
@@ -229,6 +230,7 @@ public final class ModuleManager {
                 case "ColorSettings" -> "Позволяет менять цвета меню и модулей.";
                 case "MenuAnimations" -> "Настраивает анимации интерфейса.";
                 case "Notifications" -> "Настраивает уведомления о включении модулей.";
+                case "AutoLeave" -> "Отключается от сервера при критически низком здоровье.";
                 case "ConfigManager" -> "Сохраняет и загружает настройки клиента.";
                 case "Language" -> "Выбирает язык интерфейса.";
                 case "NoWeather" -> "Скрывает визуальные эффекты дождя, снега и грозы только на клиенте.";
@@ -275,7 +277,8 @@ public final class ModuleManager {
                 saveStates();
                 ClientModule notifications = ModuleManager.getModule("Notifications");
                 MinecraftClient client = MinecraftClient.getInstance();
-                if (notifications != null && notifications.enabled() && client.player != null) {
+                if (notifications != null && notifications.enabled() && client.player != null
+                    && ModuleSettings.enabled("Notifications", "chatMessages", true)) {
                     client.player.sendMessage(net.minecraft.text.Text.literal(
                         "§b[BUSTPVP] §f" + russianName() + (enabled ? " §aвключён" : " §cвыключен")), false);
                 }
@@ -292,6 +295,7 @@ public final class ModuleManager {
     private static boolean zoomApplied;
     private static int antiAfkTicks;
     private static int autoRespawnTicks;
+    private static boolean autoLeaveTriggered;
     private static int stepCooldownTicks;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
@@ -322,6 +326,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("ToggleSprint", "Automatically sprint while moving forward", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("CommandSlots", "10 customizable command hotkeys", Category.MISC, true));
         MODULES.add(new ClientModule("AutoRespawn", "Automatically respawn after death", Category.PLAYER, true));
+        MODULES.add(new ClientModule("AutoLeave", "Disconnect when health reaches a critical threshold", Category.PLAYER, true));
         MODULES.add(new ClientModule("AutoWalk", "Hold forward automatically", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("AutoJump", "Jump automatically while moving", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("AutoEat", "Use food from the main hand when hungry", Category.PLAYER, true));
@@ -708,6 +713,21 @@ public final class ModuleManager {
             }
         } else {
             autoRespawnTicks = 0;
+        }
+
+        ClientModule autoLeave = getModule("AutoLeave");
+        if (autoLeave != null && autoLeave.enabled() && client.player != null
+            && client.getNetworkHandler() != null) {
+            double threshold = ModuleSettings.number("AutoLeave", "healthThreshold", 4.0);
+            if (client.player.getHealth() <= threshold && !autoLeaveTriggered) {
+                autoLeaveTriggered = true;
+                client.getNetworkHandler().getConnection().disconnect(
+                    net.minecraft.text.Text.literal("BUSTPVP: критически низкое здоровье"));
+            } else if (client.player.getHealth() > threshold) {
+                autoLeaveTriggered = false;
+            }
+        } else {
+            autoLeaveTriggered = false;
         }
     }
 }
