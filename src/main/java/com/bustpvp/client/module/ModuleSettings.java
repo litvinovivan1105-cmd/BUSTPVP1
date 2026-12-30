@@ -106,10 +106,10 @@ public final class ModuleSettings {
         add("ESPEntity", slider("range", "Дальность ESP", 64, 8, 256, 8),
             toggle("showPlayers", "Показывать игроков", true),
             toggle("showMobs", "Показывать мобов", true));
-        add("StorageESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
+        add("StorageESP", slider("range", "Дальность хранилищ", 32, 8, 32, 4),\n            toggle("showChests", "Обычные сундуки", true),\n            toggle("showEnderChests", "Эндер-сундуки", true),\n            toggle("showBarrels", "Бочки", true));
         add("ItemESP", slider("range", "Дальность предметов", 64, 8, 256, 8),
             toggle("showName", "Показывать название предмета", true));
-        add("ChestESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
+        add("ChestESP", slider("range", "Дальность сундуков", 32, 8, 32, 4));
         add("Tracers", slider("range", "Дальность линий", 128, 8, 256, 8),
             toggle("players", "Линии к игрокам", true),
             toggle("items", "Линии к предметам", false));
