@@ -692,8 +692,15 @@ public final class ModuleManager {
         }
 
         int autoEatThreshold = (int) ModuleSettings.number("AutoEat", "foodLevel", 17);
+        boolean autoEatSafe = true;
+        if (client.player != null && client.world != null
+            && ModuleSettings.bool("AutoEat", "onlyWhenSafe", false)) {
+            autoEatSafe = client.player.isOnGround()
+                && client.world.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                    client.player.getBoundingBox().expand(8.0), net.minecraft.entity.mob.HostileEntity::isAlive).isEmpty();
+        }
         if (autoEat != null && autoEat.enabled() && client.player != null
-            && client.options != null && client.currentScreen == null
+            && client.options != null && client.currentScreen == null && autoEatSafe
             && client.player.getHungerManager().getFoodLevel() <= autoEatThreshold
             && client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null) {
             client.options.useKey.setPressed(true);
