@@ -290,6 +290,7 @@ public final class ModuleManager {
     private static boolean zoomApplied;
     private static int antiAfkTicks;
     private static int autoRespawnTicks;
+    private static int stepCooldownTicks;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
     public static void saveStates() {
@@ -395,9 +396,9 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("PlayerArrows", "Show directional arrows to players within 128 blocks", Category.HUD, true));
         MODULES.add(new ClientModule("AutoSprint", "Automatically sprint while moving", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("NoSlow", "Reduce movement slowdown from selected actions", Category.MOVEMENT, false));
-        MODULES.add(new ClientModule("Step", "Adjust step height for easier climbing", Category.MOVEMENT, false));
-        MODULES.add(new ClientModule("Spider", "Climb certain walls", Category.MOVEMENT, false));
-        MODULES.add(new ClientModule("SafeWalk", "Prevent walking off block edges", Category.MOVEMENT, false));
+        MODULES.add(new ClientModule("Step", "Adjust step height for easier climbing", Category.MOVEMENT, true));
+        MODULES.add(new ClientModule("Spider", "Climb certain walls", Category.MOVEMENT, true));
+        MODULES.add(new ClientModule("SafeWalk", "Prevent walking off block edges", Category.MOVEMENT, true));
         MODULES.add(new ClientModule("NoFall", "Reduce fall damage where supported by the server", Category.MOVEMENT, false));
         MODULES.add(new ClientModule("AntiHunger", "Reduce unnecessary hunger use", Category.PLAYER, false));
         MODULES.add(new ClientModule("AutoTotem", "Move a totem into the offhand when needed", Category.COMBAT, true));
@@ -558,6 +559,37 @@ public final class ModuleManager {
             }
             client.player.getInventory().setSelectedSlot(bestSlot);
         }
+
+        ClientModule safeWalk = getModule("SafeWalk");
+        ClientModule spider = getModule("Spider");
+        ClientModule step = getModule("Step");
+        if (client.player != null && client.options != null && client.currentScreen == null) {
+            boolean physicalSneak = InputUtil.isKeyPressed(client.getWindow(),
+                client.options.sneakKey.getDefaultKey().getCode());
+            boolean safeWalkActive = safeWalk != null && safeWalk.enabled()
+                && (!ModuleSettings.bool("SafeWalk", "onlyOnGround", true) || client.player.isOnGround());
+            client.options.sneakKey.setPressed(physicalSneak || safeWalkActive);
+
+            if (spider != null && spider.enabled() && client.player.horizontalCollision) {
+                var velocity = client.player.getVelocity();
+                double climb = ModuleSettings.number("Spider", "climbSpeed", 0.20);
+                if (velocity.y < climb) client.player.setVelocity(velocity.x, climb, velocity.z);
+            }
+
+            if (step != null && step.enabled() && client.player.isOnGround()
+                && client.player.horizontalCollision && stepCooldownTicks <= 0) {
+                double height = ModuleSettings.number("Step", "height", 1.0);
+                double jumpVelocity = height >= 2.0 ? 0.42 : 0.42;
+                var velocity = client.player.getVelocity();
+                client.player.setVelocity(velocity.x, jumpVelocity, velocity.z);
+                stepCooldownTicks = (int) ModuleSettings.number("Step", "cooldownTicks", 4);
+            }
+        } else if (client.options != null) {
+            boolean physicalSneak = InputUtil.isKeyPressed(client.getWindow(),
+                client.options.sneakKey.getDefaultKey().getCode());
+            client.options.sneakKey.setPressed(physicalSneak);
+        }
+        if (stepCooldownTicks > 0) stepCooldownTicks--;
 
         if (client.options != null) {
             boolean walking = autoWalk != null && autoWalk.enabled()
