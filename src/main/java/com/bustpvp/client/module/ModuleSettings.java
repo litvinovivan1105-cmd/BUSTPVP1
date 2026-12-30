@@ -118,7 +118,8 @@ public final class ModuleSettings {
             toggle("items", "Линии к предметам", false),
             mode("color", "Цвет линий", 0, "Фиолетовый", "Красный", "Зелёный", "Голубой", "Белый"));
         add("NameTags", slider("scale", "Размер имён", 1.0, 0.5, 2.0, 0.1),
-            toggle("showHealth", "Показывать здоровье", true));
+            toggle("showHealth", "Показывать здоровье", true),
+            toggle("showDistance", "Показывать расстояние", true));
         add("TargetHUD", toggle("showHealth", "Показывать здоровье", true),
             toggle("showDistance", "Показывать расстояние", true),
             toggle("showBar", "Полоса здоровья", true));
