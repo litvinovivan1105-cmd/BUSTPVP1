@@ -115,13 +115,24 @@ public final class HudOverlayRenderer {
 
             ModuleManager.ClientModule keys = ModuleManager.getModule("Keystrokes");
             if (keys != null && keys.enabled()) {
+                double scale = ModuleSettings.number("Keystrokes", "scale", 1.0);
+                int unit = Math.max(1, (int)Math.round(20 * scale));
+                int gap = Math.max(1, (int)Math.round(2 * scale));
                 int x = 8;
-                int y = client.getWindow().getScaledHeight() - 67;
-                drawKey(draw, client, "W", x + 22, y, client.options.forwardKey.isPressed());
-                drawKey(draw, client, "A", x, y + 22, client.options.leftKey.isPressed());
-                drawKey(draw, client, "S", x + 22, y + 22, client.options.backKey.isPressed());
-                drawKey(draw, client, "D", x + 44, y + 22, client.options.rightKey.isPressed());
-                drawKey(draw, client, "JUMP", x, y + 44, client.options.jumpKey.isPressed(), 66);
+                int y = client.getWindow().getScaledHeight() - (int)Math.round(67 * scale);
+                drawKey(draw, client, "W", x + unit + gap, y, client.options.forwardKey.isPressed(), unit, unit);
+                drawKey(draw, client, "A", x, y + unit + gap, client.options.leftKey.isPressed(), unit, unit);
+                drawKey(draw, client, "S", x + unit + gap, y + unit + gap, client.options.backKey.isPressed(), unit, unit);
+                drawKey(draw, client, "D", x + (unit + gap) * 2, y + unit + gap, client.options.rightKey.isPressed(), unit, unit);
+                drawKey(draw, client, "JUMP", x, y + (unit + gap) * 2,
+                    client.options.jumpKey.isPressed(), unit * 3 + gap * 2, unit);
+                if (ModuleSettings.bool("Keystrokes", "showMouse", true)) {
+                    int mouseY = y + (unit + gap) * 3;
+                    int mouseWidth = (unit * 3 + gap * 2 - gap) / 2;
+                    drawKey(draw, client, "LMB", x, mouseY, client.options.attackKey.isPressed(), mouseWidth, unit);
+                    drawKey(draw, client, "RMB", x + mouseWidth + gap, mouseY,
+                        client.options.useKey.isPressed(), mouseWidth, unit);
+                }
             }
 
             ModuleManager.ClientModule targetHud = ModuleManager.getModule("TargetHUD");
@@ -504,7 +515,13 @@ public final class HudOverlayRenderer {
 
     private static void drawKey(net.minecraft.client.gui.DrawContext draw, MinecraftClient client,
                                 String label, int x, int y, boolean pressed, int width) {
-        draw.fill(x, y, x + width, y + 19, pressed ? 0xFF7652C8 : 0xA8201E2B);
-        draw.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2, y + 6, 0xFFFFFFFF);
+        drawKey(draw, client, label, x, y, pressed, width, 19);
+    }
+
+    private static void drawKey(net.minecraft.client.gui.DrawContext draw, MinecraftClient client,
+                                String label, int x, int y, boolean pressed, int width, int height) {
+        draw.fill(x, y, x + width, y + height, pressed ? 0xFF7652C8 : 0xA8201E2B);
+        draw.drawCenteredTextWithShadow(client.textRenderer, label, x + width / 2,
+            y + Math.max(0, (height - 9) / 2), 0xFFFFFFFF);
     }
 }
