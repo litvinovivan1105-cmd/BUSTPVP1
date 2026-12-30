@@ -44,6 +44,11 @@ public final class AutoAcceptManager {
         if (!acceptedType) return;
 
         long tick = client.world.getTime();
+        // World time can restart after reconnecting or changing dimensions/worlds.
+        // Reset the cooldown instead of blocking AutoAccept with an old tick value.
+        if (lastAcceptedTick != Long.MIN_VALUE && tick < lastAcceptedTick) {
+            lastAcceptedTick = Long.MIN_VALUE;
+        }
         int delay = (int) settings.stream().filter(s -> s.key().equals("delayTicks"))
             .mapToDouble(ModuleSettings.Setting::numberValue).findFirst().orElse(40);
         if (tick == lastAcceptedTick) return;
