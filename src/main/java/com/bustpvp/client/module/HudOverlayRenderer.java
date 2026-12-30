@@ -412,8 +412,15 @@ public final class HudOverlayRenderer {
                 if (client.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
                     count += client.player.getOffHandStack().getCount();
                 }
-                draw.drawText(client.textRenderer, "Totems: " + count, 8,
-                    client.getWindow().getScaledHeight() - 18, 0xFFFFD56A, true);
+                String totemLabel = (ModuleSettings.bool("TotemHUD", "showLabel", true) ? "Totems: " : "") + count;
+                int totemColor = switch (ModuleSettings.mode("TotemHUD", "color", "Золотой")) {
+                    case "Фиолетовый" -> 0xFFB58CFF;
+                    case "Белый" -> 0xFFFFFFFF;
+                    case "Зелёный" -> 0xFF78E08F;
+                    default -> 0xFFFFD56A;
+                };
+                draw.drawText(client.textRenderer, totemLabel, 8,
+                    client.getWindow().getScaledHeight() - 18, totemColor, true);
             }
 
             ModuleManager.ClientModule toolTip = ModuleManager.getModule("AutoToolTip");
