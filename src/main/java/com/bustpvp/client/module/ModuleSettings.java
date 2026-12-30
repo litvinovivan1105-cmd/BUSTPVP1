@@ -118,6 +118,9 @@ public final class ModuleSettings {
             toggle("items", "Линии к предметам", false));
         add("NameTags", slider("scale", "Размер имён", 1.0, 0.5, 2.0, 0.1),
             toggle("showHealth", "Показывать здоровье", true));
+        add("TargetHUD", toggle("showHealth", "Показывать здоровье", true),
+            toggle("showDistance", "Показывать расстояние", true),
+            toggle("showBar", "Полоса здоровья", true));
         add("Zoom", slider("fov", "Угол приближения", 30, 10, 70, 1),
             mode("smooth", "Плавность", 1, "Обычная", "Плавная"));
         add("Crosshair", slider("length", "Длина линий", 6, 2, 16, 1),
