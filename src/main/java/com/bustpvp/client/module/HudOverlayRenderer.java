@@ -147,7 +147,7 @@ public final class HudOverlayRenderer {
                     ? (int) Math.floor(client.player.getX()) + " " + (int) Math.floor(client.player.getY()) + " " + (int) Math.floor(client.player.getZ())
                     : String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", client.player.getX(), client.player.getY(), client.player.getZ()));
                 if (ModuleSettings.bool("CoordinatesHUD", "showDirection", true)) {
-                    value += "  " + client.player.getHorizontalFacing().getName().toUpperCase(java.util.Locale.ROOT);
+                    value += "  " + switch (client.player.getHorizontalFacing()) { case NORTH -> "С"; case SOUTH -> "Ю"; case EAST -> "В"; case WEST -> "З"; };
                 }
                 draw.drawText(client.textRenderer, value, 8, 8, 0xFFFFFFFF, true);
             }
