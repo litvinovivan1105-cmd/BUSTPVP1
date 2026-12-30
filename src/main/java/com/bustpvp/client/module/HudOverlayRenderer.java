@@ -309,13 +309,16 @@ public final class HudOverlayRenderer {
 
             ModuleManager.ClientModule coords = ModuleManager.getModule("CoordinatesHUD");
             if (coords != null && coords.enabled()) {
-                String value = "XYZ: " + (ModuleSettings.mode("CoordinatesHUD", "format", "XYZ").equals("Округлённые блоки")
-                    ? (int) Math.floor(client.player.getX()) + " " + (int) Math.floor(client.player.getY()) + " " + (int) Math.floor(client.player.getZ())
-                    : String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", client.player.getX(), client.player.getY(), client.player.getZ()));
+                boolean rounded = ModuleSettings.mode("CoordinatesHUD", "format", "XYZ").equals("Округлённые блоки");
+                StringBuilder value = new StringBuilder();
+                appendCoordinate(value, "X", client.player.getX(), rounded, ModuleSettings.bool("CoordinatesHUD", "showX", true));
+                appendCoordinate(value, "Y", client.player.getY(), rounded, ModuleSettings.bool("CoordinatesHUD", "showY", true));
+                appendCoordinate(value, "Z", client.player.getZ(), rounded, ModuleSettings.bool("CoordinatesHUD", "showZ", true));
                 if (ModuleSettings.bool("CoordinatesHUD", "showDirection", true)) {
-                    value += "  " + switch (client.player.getHorizontalFacing()) { case NORTH -> "С"; case SOUTH -> "Ю"; case EAST -> "В"; case WEST -> "З"; default -> "?"; };
+                    if (!value.isEmpty()) value.append("  ");
+                    value.append(switch (client.player.getHorizontalFacing()) { case NORTH -> "С"; case SOUTH -> "Ю"; case EAST -> "В"; case WEST -> "З"; default -> "?"; });
                 }
-                draw.drawText(client.textRenderer, value, 8, 8, 0xFFFFFFFF, true);
+                if (!value.isEmpty()) draw.drawText(client.textRenderer, value.toString(), 8, 8, 0xFFFFFFFF, true);
             }
             ModuleManager.ClientModule fps = ModuleManager.getModule("FPSHUD");
             if (fps != null && fps.enabled())
@@ -490,6 +493,15 @@ public final class HudOverlayRenderer {
                 draw.drawText(client.textRenderer, details, x, y, 0xFFFFFFFF, true);
             }
         });
+    }
+
+    private static void appendCoordinate(StringBuilder value, String axis, double coordinate,
+                                         boolean rounded, boolean visible) {
+        if (!visible) return;
+        if (!value.isEmpty()) value.append("  ");
+        value.append(axis).append(": ");
+        value.append(rounded ? (int)Math.floor(coordinate)
+            : String.format(java.util.Locale.ROOT, "%.1f", coordinate));
     }
 
     private static int hudColor(String moduleName) {
