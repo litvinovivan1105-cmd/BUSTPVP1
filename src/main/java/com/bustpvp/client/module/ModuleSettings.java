@@ -149,7 +149,8 @@ public final class ModuleSettings {
         add("AutoTool", toggle("restoreSlot", "Возвращать прежний слот", true));
         add("AutoToolSwap", toggle("restoreSlot", "Возвращать прежний слот", true));
         add("AutoEat", slider("foodLevel", "Порог голода", 17, 1, 20, 1),
-            toggle("onlyWhenSafe", "Только в безопасном месте", false));
+            toggle("onlyWhenSafe", "Только в безопасном месте", false),
+            toggle("allowOffhand", "Использовать еду из второй руки", true));
         add("AutoSprint", mode("sprintMode", "Режим бега", 0, "Обычный", "Всегда при движении"),
             toggle("stopWhileUsing", "Останавливать при использовании предмета", true));
         add("ToggleSprint", mode("sprintMode", "Режим бега", 0, "Обычный", "Удерживать"));
