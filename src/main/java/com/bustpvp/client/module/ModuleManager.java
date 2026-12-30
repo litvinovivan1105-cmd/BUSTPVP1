@@ -741,7 +741,9 @@ public final class ModuleManager {
         if (autoEat != null && autoEat.enabled() && client.player != null
             && client.options != null && client.currentScreen == null && autoEatSafe
             && client.player.getHungerManager().getFoodLevel() <= autoEatThreshold
-            && client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null) {
+            && (client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null
+                || (ModuleSettings.bool("AutoEat", "allowOffhand", true)
+                    && client.player.getOffHandStack().get(DataComponentTypes.FOOD) != null))) {
             client.options.useKey.setPressed(true);
         } else if (client.options != null) {
             boolean physicalUse = InputUtil.isKeyPressed(client.getWindow(),
