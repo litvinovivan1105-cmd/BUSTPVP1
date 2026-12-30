@@ -1,7 +1,6 @@
 package com.bustpvp.client.module;
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 
 import java.util.Locale;
@@ -12,6 +11,7 @@ public final class AutoAcceptManager {
     private AutoAcceptManager() {}
 
     public static void register() {
+        ModuleSettings.load();
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, timestamp) ->
             check(message.getString()));
         ClientReceiveMessageEvents.GAME.register((message, overlay) ->
@@ -25,7 +25,10 @@ public final class AutoAcceptManager {
             || client.getNetworkHandler() == null || client.world == null) return;
 
         String message = rawMessage.toLowerCase(Locale.ROOT);
-        boolean request = message.contains("wants to teleport to you")
+        boolean tpaHere = message.contains("wants you to teleport to them")
+            || message.contains("просит телепортировать вас к нему")
+            || message.contains("хочет, чтобы вы телепортировались к нему");
+        boolean tpa = message.contains("wants to teleport to you")
             || message.contains("has requested to teleport to you")
             || message.contains("requested to teleport to you")
             || message.contains("просит телепортироваться к вам")
@@ -34,10 +37,24 @@ public final class AutoAcceptManager {
             || message.contains("просит вас телепортироваться")
             || message.contains("запрос на телепортацию");
 
-        if (!request) return;
+        var settings = ModuleSettings.forModule("AutoAccept");
+        String requestMode = settings.stream().filter(s -> s.key().equals("requestMode"))
+            .map(ModuleSettings.Setting::modeValue).findFirst().orElse("Только TPA");
+        boolean acceptedType = tpa || (requestMode.equals("TPA и TPAHere") && tpaHere);
+        if (!acceptedType) return;
+
         long tick = client.world.getTime();
-        if (tick - lastAcceptedTick < 40) return;
+        int delay = (int) settings.stream().filter(s -> s.key().equals("delayTicks"))
+            .mapToDouble(ModuleSettings.Setting::numberValue).findFirst().orElse(40);
+        if (lastAcceptedTick != Long.MIN_VALUE && tick - lastAcceptedTick < delay) return;
+
         lastAcceptedTick = tick;
         client.getNetworkHandler().sendChatCommand("tpaccept");
+
+        boolean notify = settings.stream().filter(s -> s.key().equals("notify"))
+            .map(ModuleSettings.Setting::booleanValue).findFirst().orElse(true);
+        if (notify) {
+            client.player.sendMessage(net.minecraft.text.Text.literal("§b[BUSTPVP] §fЗапрос телепортации принят"), false);
+        }
     }
 }
