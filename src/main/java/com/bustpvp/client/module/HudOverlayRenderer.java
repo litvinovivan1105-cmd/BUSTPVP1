@@ -17,6 +17,37 @@ public final class HudOverlayRenderer {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options == null) return;
             var modules = ModuleManager.all();
+            // SkyShader: lightweight night-sky star overlay. The actual world sky
+            // renderer is not replaced; stars are drawn in the upper screen region.
+            ModuleManager.ClientModule skyShader = ModuleManager.getModule("SkyShader");
+            if (skyShader != null && skyShader.enabled() && client.world != null
+                && ModuleSettings.bool("SkyShader", "stars", true)) {
+                long dayTime = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+                boolean night = dayTime >= 13000L && dayTime <= 23000L;
+                if (night) {
+                    int width = client.getWindow().getScaledWidth();
+                    int height = client.getWindow().getScaledHeight();
+                    double brightness = ModuleSettings.number("SkyShader", "brightness", 1.0);
+                    String preset = ModuleSettings.mode("SkyShader", "preset", "Реалистичное");
+                    int starColor = switch (preset) {
+                        case "Фантазия" -> 0xFFBFA8FF;
+                        case "Закат" -> 0xFFFFD0A0;
+                        case "Космос" -> 0xFF8FDFFF;
+                        default -> 0xFFE8E8FF;
+                    };
+                    int alpha = Math.max(35, Math.min(255, (int)(180 * brightness)));
+                    starColor = (alpha << 24) | (starColor & 0x00FFFFFF);
+                    int count = Math.max(24, Math.min(110, width * height / 9500));
+                    for (int i = 0; i < count; i++) {
+                        int hash = i * 1103515245 + 12345;
+                        int x = Math.floorMod(hash, Math.max(1, width));
+                        int y = Math.floorMod(hash >>> 8, Math.max(1, height * 3 / 5));
+                        int size = (i % 11 == 0) ? 2 : 1;
+                        draw.fill(x, y, x + size, y + size, starColor);
+                    }
+                }
+            }
+
 
             ModuleManager.ClientModule watermark = ModuleManager.getModule("Watermark");
             if (watermark != null && watermark.enabled()) {
