@@ -168,7 +168,8 @@ public final class ModuleSettings {
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1),
             toggle("showDistance", "Показывать расстояние", true));
         add("PlayerRadar", slider("range", "Радиус радара", 128, 16, 256, 16),
-            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
+            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1),
+            toggle("showDistance", "Показывать расстояние", true));
         add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
             mode("format", "Формат координат", 0, "XYZ", "Округлённые блоки"));
         add("ArmorHUD", toggle("showName", "Название предмета", true),
