@@ -135,6 +135,12 @@ public final class ModuleSettings {
         add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
         add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"));
         add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"));
+        add("SafeWalk", toggle("onlyOnGround", "Только на земле", true));
+        add("Spider", slider("climbSpeed", "Скорость подъёма", 0.20, 0.05, 0.42, 0.01));
+        add("Step", slider("height", "Высота шага", 1.0, 1.0, 2.5, 0.5),
+            slider("cooldownTicks", "Задержка", 4, 1, 10, 1));
+        add("NoSlow", toggle("whileUsing", "При использовании предмета", true),
+            toggle("whileBlocking", "При блокировании щитом", true));
         add("ClockHUD", mode("clockType", "Тип времени", 0, "Игровое", "Реальное"));
     }
 
