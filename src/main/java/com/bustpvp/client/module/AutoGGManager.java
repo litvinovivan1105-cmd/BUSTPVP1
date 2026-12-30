@@ -8,7 +8,7 @@ import java.util.Locale;
 public final class AutoGGManager {
     private static long lastSentTick = Long.MIN_VALUE;
     private static final String[] VICTORY_WORDS = {
-        "won", "winner", "victory", " побед", "выиграл", "выиграли", "победил", "победили"
+        "won", "winner", "victory", "побед", "выиграл", "выиграли", "победил", "победили"
     };
 
     private AutoGGManager() {}
@@ -29,7 +29,7 @@ public final class AutoGGManager {
         String normalized = message.toLowerCase(Locale.ROOT);
         boolean victory = false;
         for (String word : VICTORY_WORDS) {
-            if (normalized.contains(word.trim())) {
+            if (normalized.contains(word)) {
                 victory = true;
                 break;
             }
@@ -37,8 +37,17 @@ public final class AutoGGManager {
         if (!victory) return;
 
         long tick = client.world.getTime();
+        long delay = (long) ModuleSettings.number("AutoGG", "delayTicks", 0);
+        if (lastSentTick != Long.MIN_VALUE && tick - lastSentTick < delay) return;
         if (tick == lastSentTick) return;
+
+        String outgoing = switch (ModuleSettings.mode("AutoGG", "message", "GG")) {
+            case "EZ" -> "EZ";
+            case "WP" -> "WP";
+            case "Good game" -> "Good game";
+            default -> "GG";
+        };
         lastSentTick = tick;
-        client.getNetworkHandler().sendChatMessage("GG");
+        client.getNetworkHandler().sendChatMessage(outgoing);
     }
 }
