@@ -176,8 +176,10 @@ public final class ModuleSettings {
             toggle("showEmptySlots", "Показывать пустые слоты", false));
         add("PotionHUD", toggle("showDuration", "Время эффекта", true),
             toggle("showAmplifier", "Уровень эффекта", true));
-        add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
-        add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
+        add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true),
+            mode("color", "Цвет FPS", 0, "Белый", "Фиолетовый", "Зелёный", "Голубой", "Красный"));
+        add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true),
+            mode("color", "Цвет Ping", 0, "Белый", "Фиолетовый", "Зелёный", "Голубой", "Красный"));
         add("TotemHUD", toggle("showLabel", "Показывать подпись Totems", true),
             mode("color", "Цвет счётчика", 0, "Золотой", "Фиолетовый", "Белый", "Зелёный"));
         add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"),
