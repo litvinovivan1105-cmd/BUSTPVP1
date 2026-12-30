@@ -751,8 +751,10 @@ public final class ModuleManager {
             client.options.useKey.setPressed(physicalUse);
         }
 
+        // The vanilla death screen is normally open while the player is dead.
+        // Do not require currentScreen == null here, otherwise AutoRespawn never fires.
         if (autoRespawn != null && autoRespawn.enabled() && client.player != null
-            && client.currentScreen == null && client.player.isDead()) {
+            && client.player.isDead()) {
             autoRespawnTicks++;
             int delay = (int) ModuleSettings.number("AutoRespawn", "delayTicks", 0);
             if (autoRespawnTicks >= delay) {
