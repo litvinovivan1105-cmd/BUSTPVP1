@@ -298,6 +298,8 @@ public final class ModuleManager {
     private static boolean autoLeaveTriggered;
     private static int stepCooldownTicks;
     private static int autoJumpCooldownTicks;
+    private static int autoToolPreviousSlot = -1;
+    private static int autoToolChosenSlot = -1;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
     public static void saveStates() {
@@ -564,12 +566,15 @@ public final class ModuleManager {
         ClientModule autoToolSwap = getModule("AutoToolSwap");
         boolean toolSwapEnabled = (autoTool != null && autoTool.enabled())
             || (autoToolSwap != null && autoToolSwap.enabled());
-        if (toolSwapEnabled && client.player != null
+        boolean miningBlock = toolSwapEnabled && client.player != null
             && client.world != null && client.options != null
-            && client.options.attackKey.isPressed()
-            && client.crosshairTarget instanceof BlockHitResult blockHit) {
+            && client.currentScreen == null && client.options.attackKey.isPressed()
+            && client.crosshairTarget instanceof BlockHitResult;
+        if (miningBlock) {
+            BlockHitResult blockHit = (BlockHitResult) client.crosshairTarget;
             var state = client.world.getBlockState(blockHit.getBlockPos());
-            int bestSlot = client.player.getInventory().getSelectedSlot();
+            int currentSlot = client.player.getInventory().getSelectedSlot();
+            int bestSlot = currentSlot;
             float bestSpeed = client.player.getInventory().getStack(bestSlot).getMiningSpeedMultiplier(state);
             for (int slot = 0; slot < 9; slot++) {
                 ItemStack stack = client.player.getInventory().getStack(slot);
@@ -579,7 +584,21 @@ public final class ModuleManager {
                     bestSlot = slot;
                 }
             }
-            client.player.getInventory().setSelectedSlot(bestSlot);
+            if (bestSlot != currentSlot) {
+                if (autoToolPreviousSlot < 0) autoToolPreviousSlot = currentSlot;
+                autoToolChosenSlot = bestSlot;
+                client.player.getInventory().setSelectedSlot(bestSlot);
+            }
+        } else if (client.player != null && autoToolPreviousSlot >= 0) {
+            boolean restore = (autoTool != null && autoTool.enabled()
+                    && ModuleSettings.bool("AutoTool", "restoreSlot", true))
+                || (autoToolSwap != null && autoToolSwap.enabled()
+                    && ModuleSettings.bool("AutoToolSwap", "restoreSlot", true));
+            if (restore && client.player.getInventory().getSelectedSlot() == autoToolChosenSlot) {
+                client.player.getInventory().setSelectedSlot(autoToolPreviousSlot);
+            }
+            autoToolPreviousSlot = -1;
+            autoToolChosenSlot = -1;
         }
 
         ClientModule safeWalk = getModule("SafeWalk");
