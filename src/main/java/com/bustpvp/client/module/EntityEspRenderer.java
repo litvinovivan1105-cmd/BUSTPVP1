@@ -64,8 +64,12 @@ public final class EntityEspRenderer {
         boolean renderStorage = (storageModule != null && storageModule.enabled())
             || (chestModule != null && chestModule.enabled());
         double entityRange = ModuleSettings.number("ESPEntity", "range", maxDistance);
-        double storageRange = ModuleSettings.number("ChestESP", "range",
-            ModuleSettings.number("StorageESP", "range", 64));
+        double itemRange = ModuleSettings.number("ItemESP", "range", 64);
+        double storageRange = Math.max(
+            storageModule != null && storageModule.enabled()
+                ? ModuleSettings.number("StorageESP", "range", 64) : 0,
+            chestModule != null && chestModule.enabled()
+                ? ModuleSettings.number("ChestESP", "range", 64) : 0);
         if ((!renderEntities && !renderItems && !renderHitboxes && !renderChunks && !renderOres && !renderStorage) || client.world == null || client.player == null) return;
 
         try (var scope = context.worldRenderer().startDrawingGizmos()) {
@@ -152,7 +156,9 @@ public final class EntityEspRenderer {
                 && !(renderHitboxes && entity instanceof LivingEntity)) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(entity);
-            if (distanceSquared > entityRange * entityRange) continue;
+            double allowedRange = entity instanceof ItemEntity && !renderEntities
+                ? itemRange : entityRange;
+            if (distanceSquared > allowedRange * allowedRange) continue;
             if (entity instanceof PlayerEntity
                 && !ModuleSettings.bool("ESPEntity", "showPlayers", true)) continue;
             if (!(entity instanceof PlayerEntity) && entity instanceof LivingEntity
