@@ -590,10 +590,10 @@ public final class ModuleManager {
                 client.player.getInventory().setSelectedSlot(bestSlot);
             }
         } else if (client.player != null && autoToolPreviousSlot >= 0) {
-            boolean restore = (autoTool != null && autoTool.enabled()
-                    && ModuleSettings.bool("AutoTool", "restoreSlot", true))
-                || (autoToolSwap != null && autoToolSwap.enabled()
-                    && ModuleSettings.bool("AutoToolSwap", "restoreSlot", true));
+            // Restore even if the module was switched off while mining.
+            // Do not override a manual hotbar change made by the player.
+            boolean restore = ModuleSettings.bool("AutoTool", "restoreSlot", true)
+                || ModuleSettings.bool("AutoToolSwap", "restoreSlot", true);
             if (restore && client.player.getInventory().getSelectedSlot() == autoToolChosenSlot) {
                 client.player.getInventory().setSelectedSlot(autoToolPreviousSlot);
             }
