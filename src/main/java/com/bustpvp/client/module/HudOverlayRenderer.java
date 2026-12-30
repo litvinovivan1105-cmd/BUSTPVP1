@@ -336,9 +336,12 @@ public final class HudOverlayRenderer {
                 var velocity = client.player.getVelocity();
                 double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
                 boolean kmh = ModuleSettings.mode("Speedometer", "unit", "Блок/с").equals("Км/ч");
-                draw.drawText(client.textRenderer,
-                    String.format(java.util.Locale.ROOT, "Скорость: %.2f %s", speed * (kmh ? 72.0 : 1.0), kmh ? "км/ч" : "блок/с"),
-                    8, 73, 0xFFFFFFFF, true);
+                double displayedSpeed = speed * (kmh ? 72.0 : 1.0);
+                String speedText = String.format(java.util.Locale.ROOT,
+                    ModuleSettings.mode("Speedometer", "precision", "Два знака").equals("Целые") ? "%.0f %s" : "%.2f %s",
+                    displayedSpeed, kmh ? "км/ч" : "блок/с");
+                if (ModuleSettings.bool("Speedometer", "showLabel", true)) speedText = "Скорость: " + speedText;
+                draw.drawText(client.textRenderer, speedText, 8, 73, 0xFFFFFFFF, true);
             }
 
                         ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
@@ -346,12 +349,16 @@ public final class HudOverlayRenderer {
                 int x = 8;
                 int y = client.getWindow().getScaledHeight() - 92;
                 for (var effect : client.player.getStatusEffects()) {
-                    String effectName = effect.getEffectType().value().getName().getString();
-                    if (effect.getAmplifier() > 0) effectName += " " + (effect.getAmplifier() + 1);
-                    int totalSeconds = Math.max(0, effect.getDuration()) / 20;
-                    String duration = String.format(java.util.Locale.ROOT, "%d:%02d",
-                        totalSeconds / 60, totalSeconds % 60);
-                    String label = effectName + "  " + duration;
+                    String label = effect.getEffectType().value().getName().getString();
+                    if (ModuleSettings.bool("PotionHUD", "showAmplifier", true) && effect.getAmplifier() > 0) {
+                        label += " " + (effect.getAmplifier() + 1);
+                    }
+                    if (ModuleSettings.bool("PotionHUD", "showDuration", true)) {
+                        int totalSeconds = Math.max(0, effect.getDuration()) / 20;
+                        String duration = String.format(java.util.Locale.ROOT, "%d:%02d",
+                            totalSeconds / 60, totalSeconds % 60);
+                        label += "  " + duration;
+                    }
                     int width = client.textRenderer.getWidth(label);
                     draw.fill(x - 4, y - 2, x + width + 5, y + 12, 0xA8201E2B);
                     draw.drawText(client.textRenderer, label, x, y, 0xFFD9C7FF, true);
@@ -367,8 +374,13 @@ public final class HudOverlayRenderer {
                     if (!stack.isEmpty()) {
                         int remaining = stack.getMaxDamage() == 0 ? 100
                             : (stack.getMaxDamage() - stack.getDamage()) * 100 / stack.getMaxDamage();
-                        draw.drawText(client.textRenderer, stack.getName().getString() + " " + remaining + "%",
-                            8, y, 0xFFFFFFFF, true);
+                        String armorLabel = "";
+                        if (ModuleSettings.bool("ArmorHUD", "showName", true)) armorLabel = stack.getName().getString();
+                        if (ModuleSettings.bool("ArmorHUD", "showDurability", true)) {
+                            if (!armorLabel.isEmpty()) armorLabel += " ";
+                            armorLabel += stack.getMaxDamage() == 0 ? "∞" : remaining + "%";
+                        }
+                        if (!armorLabel.isEmpty()) draw.drawText(client.textRenderer, armorLabel, 8, y, 0xFFFFFFFF, true);
                         y -= 12;
                     }
                 }
