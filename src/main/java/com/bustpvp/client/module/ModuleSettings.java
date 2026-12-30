@@ -126,6 +126,12 @@ public final class ModuleSettings {
             mode("style", "Стиль", 0, "Крест", "Точка", "Крест с точкой"),
             mode("color", "Цвет", 0, "Белый", "Фиолетовый", "Красный", "Зелёный", "Голубой"),
             toggle("outline", "Тёмная обводка", true));
+        add("SkyShader", mode("preset", "Стиль неба", 0, "Реалистичное", "Фантазия", "Закат", "Космос"),
+            slider("brightness", "Яркость неба", 1.0, 0.2, 2.0, 0.1),
+            slider("saturation", "Насыщенность", 1.0, 0.0, 2.0, 0.1),
+            toggle("stars", "Звёзды", true),
+            toggle("customClouds", "Кастомные облака", false),
+            toggle("sunGlow", "Свечение солнца", true));
         add("AutoAccept", mode("requestMode", "Тип запросов", 0, "Только TPA", "TPA и TPAHere"),
             slider("delayTicks", "Задержка", 40, 0, 200, 5),
             toggle("notify", "Уведомлять о принятии", true));
