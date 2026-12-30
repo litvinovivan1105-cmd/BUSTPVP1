@@ -52,7 +52,10 @@ public class BUSTPVPClient implements ClientModInitializer {
         BindManager.load();
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
             String trimmed = message.trim().toLowerCase(Locale.ROOT);
-            if (trimmed.equals(".friend") || trimmed.startsWith(".friend ") || trimmed.equals(".enemy") || trimmed.startsWith(".enemy ")) {\n                return !PlayerLists.handleChat(message);\n            }\n            if (trimmed.equals(".bind") || trimmed.startsWith(".bind ")) {
+            if (trimmed.equals(".friend") || trimmed.startsWith(".friend ") || trimmed.equals(".enemy") || trimmed.startsWith(".enemy ")) {
+                return !PlayerLists.handleChat(message);
+            }
+            if (trimmed.equals(".bind") || trimmed.startsWith(".bind ")) {
                 return !BindManager.handleChat(message, net.minecraft.client.MinecraftClient.getInstance());
             }
             if (trimmed.equals(".ac") || trimmed.startsWith(".ac ")) {
