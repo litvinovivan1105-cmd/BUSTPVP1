@@ -27,10 +27,11 @@ public final class AutoFishManager {
         if (!client.player.getMainHandStack().isOf(Items.FISHING_ROD)) return;
 
         var hook = client.player.fishHook;
-        if (hook != null && (hook.isTouchingWater() && hook.getVelocity().y < -0.04) && !waitingToRecast) {
+        if (hook != null && hook.isTouchingWater()
+            && hook.getVelocity().y < -0.04 && !waitingToRecast) {
             client.interactionManager.interactItem(client.player, Hand.MAIN_HAND);
             waitingToRecast = true;
-            recastDelay = 20;
+            recastDelay = (int) ModuleSettings.number("AutoFish", "recastDelay", 10);
             return;
         }
 
