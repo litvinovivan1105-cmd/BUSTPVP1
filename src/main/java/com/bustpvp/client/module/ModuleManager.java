@@ -686,7 +686,10 @@ public final class ModuleManager {
                     && !stopWhileUsing && !client.player.isSneaking()
                     && client.player.getHungerManager().getFoodLevel() > 6;
                 if (sprintModuleEnabled) {
-                    client.options.sprintKey.setPressed(sprint);
+                    // Keep the user's physical sprint key functional while the module is enabled.
+                    boolean physicalSprint = InputUtil.isKeyPressed(client.getWindow(),
+                        client.options.sprintKey.getDefaultKey().getCode());
+                    client.options.sprintKey.setPressed(physicalSprint || sprint);
                 }
             }
         }
