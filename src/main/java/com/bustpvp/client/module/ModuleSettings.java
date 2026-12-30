@@ -115,7 +115,8 @@ public final class ModuleSettings {
         add("ChestESP", slider("range", "Дальность сундуков", 32, 8, 32, 4));
         add("Tracers", slider("range", "Дальность линий", 128, 8, 256, 8),
             toggle("players", "Линии к игрокам", true),
-            toggle("items", "Линии к предметам", false));
+            toggle("items", "Линии к предметам", false),
+            mode("color", "Цвет линий", 0, "Фиолетовый", "Красный", "Зелёный", "Голубой", "Белый"));
         add("NameTags", slider("scale", "Размер имён", 1.0, 0.5, 2.0, 0.1),
             toggle("showHealth", "Показывать здоровье", true));
         add("TargetHUD", toggle("showHealth", "Показывать здоровье", true),
