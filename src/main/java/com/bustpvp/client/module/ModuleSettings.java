@@ -103,6 +103,16 @@ public final class ModuleSettings {
     public static void registerDefaults() {
         if (!SETTINGS.isEmpty()) return;
         add("Fullbright", slider("gamma", "Яркость", 16, 1, 16, 1));
+        add("ESPEntity", slider("range", "Дальность ESP", 64, 8, 256, 8),
+            toggle("showPlayers", "Показывать игроков", true),
+            toggle("showMobs", "Показывать мобов", true));
+        add("StorageESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
+        add("ChestESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
+        add("Tracers", slider("range", "Дальность линий", 128, 8, 256, 8),
+            toggle("players", "Линии к игрокам", true),
+            toggle("items", "Линии к предметам", false));
+        add("NameTags", slider("scale", "Размер имён", 1.0, 0.5, 2.0, 0.1),
+            toggle("showHealth", "Показывать здоровье", true));
         add("Zoom", slider("fov", "Угол приближения", 30, 10, 70, 1),
             mode("smooth", "Плавность", 1, "Обычная", "Плавная"));
         add("AutoAccept", mode("requestMode", "Тип запросов", 0, "Только TPA", "TPA и TPAHere"),
