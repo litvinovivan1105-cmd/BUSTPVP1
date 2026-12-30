@@ -348,27 +348,38 @@ public final class HudOverlayRenderer {
 
             ModuleManager.ClientModule clock = ModuleManager.getModule("ClockHUD");
             if (clock != null && clock.enabled()) {
+                boolean showSeconds = ModuleSettings.bool("ClockHUD", "showSeconds", true);
+                boolean showLabel = ModuleSettings.bool("ClockHUD", "showLabel", true);
+                boolean twelveHour = ModuleSettings.mode("ClockHUD", "timeFormat", "24 часа").equals("12 часов");
+                int hour;
+                int minute;
+                int second;
+                String label;
                 if (ModuleSettings.mode("ClockHUD", "clockType", "Игровое").equals("Реальное")) {
                     var now = java.time.LocalTime.now();
-                    boolean showSeconds = ModuleSettings.bool("ClockHUD", "showSeconds", true);
-                    boolean showLabel = ModuleSettings.bool("ClockHUD", "showLabel", true);
-                    String time = showSeconds
-                        ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", now.getHour(), now.getMinute(), now.getSecond())
-                        : String.format(java.util.Locale.ROOT, "%02d:%02d", now.getHour(), now.getMinute());
-                    draw.drawText(client.textRenderer, (showLabel ? "Время: " : "") + time,
-                        8, 60, 0xFFFFFFFF, true);
+                    hour = now.getHour();
+                    minute = now.getMinute();
+                    second = now.getSecond();
+                    label = "Время: ";
                 } else {
                     long dayTicks = Math.floorMod(client.world == null ? 0L : client.world.getTimeOfDay(), 24000L);
                     long minutes = (dayTicks * 60L / 1000L) % 1440L;
-                    long seconds = dayTicks * 3L / 1000L % 60L;
-                    boolean showSeconds = ModuleSettings.bool("ClockHUD", "showSeconds", true);
-                    boolean showLabel = ModuleSettings.bool("ClockHUD", "showLabel", true);
-                    String time = showSeconds
-                        ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", minutes / 60L, minutes % 60L, seconds)
-                        : String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60L, minutes % 60L);
-                    draw.drawText(client.textRenderer, (showLabel ? "Время мира: " : "") + time,
-                        8, 60, 0xFFFFFFFF, true);
+                    hour = (int)(minutes / 60L);
+                    minute = (int)(minutes % 60L);
+                    second = (int)(dayTicks * 3L / 1000L % 60L);
+                    label = "Время мира: ";
                 }
+                String suffix = "";
+                if (twelveHour) {
+                    suffix = hour < 12 ? " AM" : " PM";
+                    hour = hour % 12;
+                    if (hour == 0) hour = 12;
+                }
+                String time = showSeconds
+                    ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", hour, minute, second)
+                    : String.format(java.util.Locale.ROOT, "%02d:%02d", hour, minute);
+                draw.drawText(client.textRenderer, (showLabel ? label : "") + time + suffix,
+                    8, 60, 0xFFFFFFFF, true);
             }
 
             ModuleManager.ClientModule speedometer = ModuleManager.getModule("Speedometer");
