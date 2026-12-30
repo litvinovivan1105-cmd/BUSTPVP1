@@ -187,14 +187,16 @@ public final class HudOverlayRenderer {
                         arrow = pitchDifference > 18.0 ? "↘" : pitchDifference < -18.0 ? "↗" : "→";
                     }
 
-                    String distance = String.format(java.util.Locale.ROOT, "%.0fm",
-                        client.player.distanceTo(player));
+                    boolean showDistance = ModuleSettings.bool("PlayerRadar", "showDistance", true);
+                    String distance = showDistance ? String.format(java.util.Locale.ROOT, "%.0fm",
+                        client.player.distanceTo(player)) : "";
                     int arrowWidth = client.textRenderer.getWidth(arrow);
-                    int distanceWidth = client.textRenderer.getWidth(distance);
+                    int distanceWidth = showDistance ? client.textRenderer.getWidth(distance) : 0;
+                    int panelBottom = showDistance ? markerY + 23 : markerY + 12;
                     draw.fill(markerX - Math.max(arrowWidth, distanceWidth) / 2 - 4, markerY - 3,
-                        markerX + Math.max(arrowWidth, distanceWidth) / 2 + 4, markerY + 23, 0xB8201E2B);
+                        markerX + Math.max(arrowWidth, distanceWidth) / 2 + 4, panelBottom, 0xB8201E2B);
                     draw.drawCenteredTextWithShadow(client.textRenderer, arrow, markerX, markerY, 0xFFFF6B6B);
-                    draw.drawCenteredTextWithShadow(client.textRenderer, distance, markerX, markerY + 11, 0xFFFFFFFF);
+                    if (showDistance) draw.drawCenteredTextWithShadow(client.textRenderer, distance, markerX, markerY + 11, 0xFFFFFFFF);
                 }
             }
 
