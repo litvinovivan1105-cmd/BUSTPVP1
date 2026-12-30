@@ -620,9 +620,16 @@ public final class ModuleManager {
             if (antiAfk != null && antiAfk.enabled() && client.player != null
                 && client.currentScreen == null) {
                 antiAfkTicks++;
-                if (antiAfkTicks >= 20 * 60 * 4) {
+                int intervalTicks = (int) ModuleSettings.number("AntiAFK", "intervalSeconds", 240) * 20;
+                if (antiAfkTicks >= Math.max(20, intervalTicks)) {
                     antiAfkTicks = 0;
-                    antiAfkJump = client.player.isOnGround();
+                    String action = ModuleSettings.mode("AntiAFK", "action", "Прыжок");
+                    if (action.equals("Поворот") || action.equals("Прыжок и поворот")) {
+                        client.player.setYaw(client.player.getYaw() + 12.0F);
+                    }
+                    if (action.equals("Прыжок") || action.equals("Прыжок и поворот")) {
+                        antiAfkJump = client.player.isOnGround();
+                    }
                 }
             } else {
                 antiAfkTicks = 0;
