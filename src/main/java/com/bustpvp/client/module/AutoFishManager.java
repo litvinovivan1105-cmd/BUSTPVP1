@@ -25,7 +25,12 @@ public final class AutoFishManager {
             return;
         }
 
-        if (!client.player.getMainHandStack().isOf(Items.FISHING_ROD)) return;
+        if (!client.player.getMainHandStack().isOf(Items.FISHING_ROD)) {
+            // Do not leave a delayed cast queued while the player changes hotbar slots.
+            waitingToRecast = false;
+            recastDelay = 0;
+            return;
+        }
 
         var hook = client.player.fishHook;
         if (hook != null && hook.isTouchingWater()
@@ -40,6 +45,11 @@ public final class AutoFishManager {
         }
 
         if (hook == null && waitingToRecast) {
+            if (!ModuleSettings.bool("AutoFish", "autoRecast", true)) {
+                waitingToRecast = false;
+                recastDelay = 0;
+                return;
+            }
             if (recastDelay > 0) {
                 recastDelay--;
             } else {
