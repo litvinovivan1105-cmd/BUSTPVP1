@@ -188,7 +188,8 @@ public final class ModuleSettings {
             toggle("showLabel", "Показывать подпись", true));
         add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"),
             mode("precision", "Точность", 1, "Целые", "Два знака"),
-            toggle("showLabel", "Показывать подпись", true));
+            toggle("showLabel", "Показывать подпись", true),
+            toggle("showVerticalSpeed", "Показывать скорость по вертикали", false));
         add("SafeWalk", toggle("onlyOnGround", "Только на земле", true));
         add("Spider", slider("climbSpeed", "Скорость подъёма", 0.20, 0.05, 0.42, 0.01));
         add("Step", slider("height", "Высота шага", 1.0, 1.0, 2.5, 0.5),
