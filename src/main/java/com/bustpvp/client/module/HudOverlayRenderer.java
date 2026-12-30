@@ -307,14 +307,14 @@ public final class HudOverlayRenderer {
             ModuleManager.ClientModule fps = ModuleManager.getModule("FPSHUD");
             if (fps != null && fps.enabled())
                 draw.drawText(client.textRenderer, (ModuleSettings.bool("FPSHUD", "showLabel", true) ? "FPS: " : "")
-                    + client.getCurrentFps(), 8, 21, 0xFFFFFFFF, true);
+                    + client.getCurrentFps(), 8, 21, hudColor("FPSHUD"), true);
 
             ModuleManager.ClientModule ping = ModuleManager.getModule("PingHUD");
             if (ping != null && ping.enabled() && client.getNetworkHandler() != null) {
                 var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
                 if (entry != null) draw.drawText(client.textRenderer,
                     (ModuleSettings.bool("PingHUD", "showLabel", true) ? "Ping: " : "") + entry.getLatency() + " ms",
-                    8, 34, 0xFFFFFFFF, true);
+                    8, 34, hudColor("PingHUD"), true);
             }
 
             ModuleManager.ClientModule compass = ModuleManager.getModule("CompassHUD");
@@ -449,6 +449,16 @@ public final class HudOverlayRenderer {
                 draw.drawText(client.textRenderer, details, x, y, 0xFFFFFFFF, true);
             }
         });
+    }
+
+    private static int hudColor(String moduleName) {
+        return switch (ModuleSettings.mode(moduleName, "color", "Белый")) {
+            case "Фиолетовый" -> 0xFFB58CFF;
+            case "Зелёный" -> 0xFF78E08F;
+            case "Голубой" -> 0xFF69D8FF;
+            case "Красный" -> 0xFFFF6262;
+            default -> 0xFFFFFFFF;
+        };
     }
 
     private static void drawCrosshairPart(net.minecraft.client.gui.DrawContext draw,
