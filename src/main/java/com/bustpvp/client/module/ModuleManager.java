@@ -487,7 +487,16 @@ public final class ModuleManager {
                     previousFov = client.options.getFov().getValue();
                     zoomApplied = true;
                 }
-                client.options.getFov().setValue(30);
+                int targetFov = (int) ModuleSettings.number("Zoom", "fov", 30);
+                int currentFov = client.options.getFov().getValue();
+                if ("Плавная".equals(ModuleSettings.mode("Zoom", "smooth", "Плавная"))) {
+                    int difference = targetFov - currentFov;
+                    int step = Math.max(1, (int) Math.ceil(Math.abs(difference) * 0.25));
+                    currentFov += Integer.signum(difference) * Math.min(Math.abs(difference), step);
+                    client.options.getFov().setValue(currentFov);
+                } else {
+                    client.options.getFov().setValue(targetFov);
+                }
             } else if (zoomApplied) {
                 client.options.getFov().setValue(previousFov);
                 zoomApplied = false;
