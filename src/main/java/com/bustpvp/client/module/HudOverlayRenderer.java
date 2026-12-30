@@ -231,6 +231,13 @@ public final class HudOverlayRenderer {
                 int originX = width / 2;
                 int originY = height - 4;
                 double range = ModuleSettings.number("Tracers", "range", 128);
+                int playerTracerColor = switch (ModuleSettings.mode("Tracers", "color", "Фиолетовый")) {
+                    case "Красный" -> 0xFFFF5555;
+                    case "Зелёный" -> 0xFF55FF77;
+                    case "Голубой" -> 0xFF55CCFF;
+                    case "Белый" -> 0xFFFFFFFF;
+                    default -> 0xFFB58CFF;
+                };
                 if (ModuleSettings.bool("Tracers", "players", true)) {
                     for (var player : client.world.getPlayers()) {
                         if (player == client.player || !player.isAlive()
@@ -242,7 +249,7 @@ public final class HudOverlayRenderer {
                             Math.max(24, client.player.distanceTo(player) * 2.0)));
                         int targetY = height / 2 + (int)Math.max(-height * 0.30,
                             Math.min(height * 0.30, (client.player.getEyeY() - player.getEyeY()) * 5.0));
-                        drawHudLine(draw, originX, originY, targetX, targetY, 0xFFFF8A55);
+                        drawHudLine(draw, originX, originY, targetX, targetY, playerTracerColor);
                     }
                 }
                 if (ModuleSettings.bool("Tracers", "items", false)) {
