@@ -341,7 +341,7 @@ public final class ModuleManager {
         MODULES.add(new ClientModule("Zoom", "Camera zoom", Category.VISUALS, true));
         MODULES.add(new ClientModule("FreeLook", "Look around independently of movement direction", Category.VISUALS, false));
         MODULES.add(new ClientModule("Fog", "Custom fog distance and color", Category.VISUALS, false));
-        MODULES.add(new ClientModule("SkyShader", "Custom sky colors, stars and atmosphere", Category.VISUALS, false));
+        MODULES.add(new ClientModule("SkyShader", "Custom sky colors, stars and atmosphere", Category.VISUALS, true));
         MODULES.add(new ClientModule("Aurora", "Northern lights sky effect", Category.VISUALS, false));
         MODULES.add(new ClientModule("RainEffects", "Enhanced rain visuals", Category.VISUALS, false));
         MODULES.add(new ClientModule("SnowEffects", "Enhanced snowfall visuals", Category.VISUALS, false));
