@@ -312,8 +312,14 @@ public final class HudOverlayRenderer {
                     ? new String[] {"S", "W", "N", "E"}
                     : ModuleSettings.mode("CompassHUD", "style", "Русский").equals("Краткий")
                         ? new String[] {"↓", "←", "↑", "→"} : new String[] {"Ю", "З", "С", "В"};
-                int index = Math.floorMod((int)Math.floor((client.player.getYaw() + 45.0F) / 90.0F), 4);
-                draw.drawText(client.textRenderer, "Направление: " + directions[index], 8, 47, 0xFFFFFFFF, true);
+                float yaw = client.player.getYaw();
+                int index = Math.floorMod((int)Math.floor((yaw + 45.0F) / 90.0F), 4);
+                String compassText = "Направление: " + directions[index];
+                if (ModuleSettings.bool("CompassHUD", "showDegrees", true)) {
+                    int degrees = Math.floorMod(Math.round(yaw), 360);
+                    compassText += " (" + degrees + "°)";
+                }
+                draw.drawText(client.textRenderer, compassText, 8, 47, 0xFFFFFFFF, true);
             }
 
             ModuleManager.ClientModule clock = ModuleManager.getModule("ClockHUD");
