@@ -126,7 +126,7 @@ public final class EntityEspRenderer {
                         for (int dz = -radius; dz <= radius; dz++) {
                     pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     var block = client.world.getBlockState(pos).getBlock();
-                    if (client.player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(storage))
+                    if (client.player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos))
                     > storageRange * storageRange) continue;
                 if (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
                         || block == Blocks.ENDER_CHEST || block == Blocks.BARREL) {
