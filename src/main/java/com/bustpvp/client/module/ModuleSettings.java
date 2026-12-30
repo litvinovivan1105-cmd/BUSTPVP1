@@ -107,6 +107,8 @@ public final class ModuleSettings {
             toggle("showPlayers", "Показывать игроков", true),
             toggle("showMobs", "Показывать мобов", true));
         add("StorageESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
+        add("ItemESP", slider("range", "Дальность предметов", 64, 8, 256, 8),
+            toggle("showName", "Показывать название предмета", true));
         add("ChestESP", slider("range", "Дальность сундуков", 64, 8, 128, 8));
         add("Tracers", slider("range", "Дальность линий", 128, 8, 256, 8),
             toggle("players", "Линии к игрокам", true),
