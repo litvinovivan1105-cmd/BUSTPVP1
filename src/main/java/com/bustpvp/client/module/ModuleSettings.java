@@ -129,6 +129,16 @@ public final class ModuleSettings {
             mode("format", "Формат координат", 0, "XYZ", "Блоки"));
         add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
         add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
+        add("PlayerArrows", slider("range", "Дальность стрелок", 128, 16, 256, 16),
+            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
+        add("PlayerRadar", slider("range", "Радиус радара", 128, 16, 256, 16),
+            slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
+    }
+
+    public static double number(String moduleName, String key, double fallback) {
+        return SETTINGS.getOrDefault(moduleName, List.of()).stream()
+            .filter(setting -> setting.key().equals(key) && setting.kind() == Kind.SLIDER)
+            .mapToDouble(Setting::numberValue).findFirst().orElse(fallback);
     }
 
     public static List<Setting> forModule(String moduleName) {
