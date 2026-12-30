@@ -107,9 +107,31 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        if (click.button() != 0) return super.mouseClicked(click, doubled);
-
         double mouseX = click.x();
+        double mouseY = click.y();
+        int x = left();
+        int y = top();
+
+        // Right-click a module to open its individual Dimasik-style settings.
+        if (click.button() == 1) {
+            int contentX = x + SIDEBAR_WIDTH + 17;
+            int moduleY = y + 69 - moduleScroll;
+            for (ClientModule module : ModuleManager.inCategory(selectedCategory).stream()
+                .filter(item -> searchQuery.isEmpty()
+                    || item.name().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT))
+                    || item.russianName().toLowerCase(java.util.Locale.ROOT).contains(searchQuery.toLowerCase(java.util.Locale.ROOT)))
+                .toList()) {
+                int rowTop = moduleY - 5;
+                if (mouseX >= contentX && mouseX <= x + PANEL_WIDTH - 16
+                    && mouseY >= rowTop && mouseY <= rowTop + 34) {
+                    if (client != null) client.setScreen(new ModuleSettingsScreen(module));
+                    return true;
+                }
+                moduleY += 40;
+            }
+            return super.mouseClicked(click, doubled);
+        }
+        if (click.button() != 0) return super.mouseClicked(click, doubled);
         double mouseY = click.y();
         int x = left();
         int y = top();
