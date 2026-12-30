@@ -132,10 +132,6 @@ public class ClickGui extends Screen {
             return super.mouseClicked(click, doubled);
         }
         if (click.button() != 0) return super.mouseClicked(click, doubled);
-        double mouseY = click.y();
-        int x = left();
-        int y = top();
-
         ClientModule colorSettings = ModuleManager.getModule("ColorSettings");
         if (colorSettings != null && colorSettings.enabled()
             && mouseY >= y && mouseY <= y + 4 && mouseX >= x && mouseX <= x + PANEL_WIDTH) {
