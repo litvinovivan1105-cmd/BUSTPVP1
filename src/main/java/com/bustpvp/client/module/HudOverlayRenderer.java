@@ -377,11 +377,18 @@ public final class HudOverlayRenderer {
                 double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
                 boolean kmh = ModuleSettings.mode("Speedometer", "unit", "Блок/с").equals("Км/ч");
                 double displayedSpeed = speed * (kmh ? 3.6 : 1.0);
-                String speedText = String.format(java.util.Locale.ROOT,
-                    ModuleSettings.mode("Speedometer", "precision", "Два знака").equals("Целые") ? "%.0f %s" : "%.2f %s",
-                    displayedSpeed, kmh ? "км/ч" : "блок/с");
+                String format = ModuleSettings.mode("Speedometer", "precision", "Два знака").equals("Целые")
+                    ? "%.0f %s" : "%.2f %s";
+                String unit = kmh ? "км/ч" : "блок/с";
+                String speedText = String.format(java.util.Locale.ROOT, format, displayedSpeed, unit);
                 if (ModuleSettings.bool("Speedometer", "showLabel", true)) speedText = "Скорость: " + speedText;
                 draw.drawText(client.textRenderer, speedText, 8, 73, 0xFFFFFFFF, true);
+                if (ModuleSettings.bool("Speedometer", "showVerticalSpeed", false)) {
+                    double verticalSpeed = velocity.y * 20.0 * (kmh ? 3.6 : 1.0);
+                    String verticalText = String.format(java.util.Locale.ROOT, format, verticalSpeed, unit);
+                    if (ModuleSettings.bool("Speedometer", "showLabel", true)) verticalText = "По вертикали: " + verticalText;
+                    draw.drawText(client.textRenderer, verticalText, 8, 86, 0xFFFFFFFF, true);
+                }
             }
 
                         ModuleManager.ClientModule potionHud = ModuleManager.getModule("PotionHUD");
