@@ -622,13 +622,13 @@ public final class ModuleManager {
                 client.options.jumpKey.getDefaultKey().getCode());
             boolean autoJumpEnabled = autoJump != null && autoJump.enabled()
                 && client.player != null && client.currentScreen == null;
+            if (!autoJumpEnabled) autoJumpCooldownTicks = 0;
+            else if (autoJumpCooldownTicks > 0) autoJumpCooldownTicks--;
             boolean jumping = autoJumpEnabled && client.player.isOnGround()
                 && autoJumpCooldownTicks <= 0;
             if (jumping) {
                 autoJumpCooldownTicks = (int) ModuleSettings.number("AutoJump", "jumpDelay", 1);
             }
-            if (!autoJumpEnabled) autoJumpCooldownTicks = 0;
-            if (autoJumpCooldownTicks > 0) autoJumpCooldownTicks--;
             boolean antiAfkJump = false;
             if (antiAfk != null && antiAfk.enabled() && client.player != null
                 && client.currentScreen == null) {
