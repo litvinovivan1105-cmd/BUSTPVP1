@@ -106,7 +106,10 @@ public final class ModuleSettings {
         add("ESPEntity", slider("range", "Дальность ESP", 64, 8, 256, 8),
             toggle("showPlayers", "Показывать игроков", true),
             toggle("showMobs", "Показывать мобов", true));
-        add("StorageESP", slider("range", "Дальность хранилищ", 32, 8, 32, 4),\n            toggle("showChests", "Обычные сундуки", true),\n            toggle("showEnderChests", "Эндер-сундуки", true),\n            toggle("showBarrels", "Бочки", true));
+        add("StorageESP", slider("range", "Дальность хранилищ", 32, 8, 32, 4),
+            toggle("showChests", "Обычные сундуки", true),
+            toggle("showEnderChests", "Эндер-сундуки", true),
+            toggle("showBarrels", "Бочки", true));
         add("ItemESP", slider("range", "Дальность предметов", 64, 8, 256, 8),
             toggle("showName", "Показывать название предмета", true));
         add("ChestESP", slider("range", "Дальность сундуков", 32, 8, 32, 4));
@@ -117,6 +120,12 @@ public final class ModuleSettings {
             toggle("showHealth", "Показывать здоровье", true));
         add("Zoom", slider("fov", "Угол приближения", 30, 10, 70, 1),
             mode("smooth", "Плавность", 1, "Обычная", "Плавная"));
+        add("Crosshair", slider("length", "Длина линий", 6, 2, 16, 1),
+            slider("thickness", "Толщина", 2, 1, 5, 1),
+            slider("gap", "Промежуток", 3, 0, 10, 1),
+            mode("style", "Стиль", 0, "Крест", "Точка", "Крест с точкой"),
+            mode("color", "Цвет", 0, "Белый", "Фиолетовый", "Красный", "Зелёный", "Голубой"),
+            toggle("outline", "Тёмная обводка", true));
         add("AutoAccept", mode("requestMode", "Тип запросов", 0, "Только TPA", "TPA и TPAHere"),
             slider("delayTicks", "Задержка", 40, 0, 200, 5),
             toggle("notify", "Уведомлять о принятии", true));
