@@ -278,7 +278,7 @@ public final class ModuleManager {
                 ClientModule notifications = ModuleManager.getModule("Notifications");
                 MinecraftClient client = MinecraftClient.getInstance();
                 if (notifications != null && notifications.enabled() && client.player != null
-                    && ModuleSettings.enabled("Notifications", "chatMessages", true)) {
+                    && ModuleSettings.bool("Notifications", "chatMessages", true)) {
                     client.player.sendMessage(net.minecraft.text.Text.literal(
                         "§b[BUSTPVP] §f" + russianName() + (enabled ? " §aвключён" : " §cвыключен")), false);
                 }
