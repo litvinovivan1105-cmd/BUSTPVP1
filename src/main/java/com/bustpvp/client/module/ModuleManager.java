@@ -289,6 +289,7 @@ public final class ModuleManager {
     private static int previousFov = 70;
     private static boolean zoomApplied;
     private static int antiAfkTicks;
+    private static int autoRespawnTicks;
     private static final Path STATE_FILE = FabricLoader.getInstance().getConfigDir().resolve("bustpvp-modules.properties");
 
     public static void saveStates() {
@@ -632,9 +633,10 @@ public final class ModuleManager {
             }
         }
 
+        int autoEatThreshold = (int) ModuleSettings.number("AutoEat", "foodLevel", 17);
         if (autoEat != null && autoEat.enabled() && client.player != null
             && client.options != null && client.currentScreen == null
-            && client.player.getHungerManager().getFoodLevel() <= 16
+            && client.player.getHungerManager().getFoodLevel() <= autoEatThreshold
             && client.player.getMainHandStack().get(DataComponentTypes.FOOD) != null) {
             client.options.useKey.setPressed(true);
         } else if (client.options != null) {
@@ -644,8 +646,15 @@ public final class ModuleManager {
         }
 
         if (autoRespawn != null && autoRespawn.enabled() && client.player != null
-            && client.player.isDead() && client.currentScreen == null) {
-            client.player.requestRespawn();
+            && client.currentScreen == null && client.player.isDead()) {
+            autoRespawnTicks++;
+            int delay = (int) ModuleSettings.number("AutoRespawn", "delayTicks", 0);
+            if (autoRespawnTicks >= delay) {
+                client.player.requestRespawn();
+                autoRespawnTicks = 0;
+            }
+        } else {
+            autoRespawnTicks = 0;
         }
     }
 }
