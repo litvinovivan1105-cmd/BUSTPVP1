@@ -143,42 +143,59 @@ public final class HudOverlayRenderer {
 
             ModuleManager.ClientModule coords = ModuleManager.getModule("CoordinatesHUD");
             if (coords != null && coords.enabled()) {
-                String value = String.format(java.util.Locale.ROOT, "XYZ: %.1f %.1f %.1f",
-                    client.player.getX(), client.player.getY(), client.player.getZ());
+                String value = "XYZ: " + (ModuleSettings.mode("CoordinatesHUD", "format", "XYZ").equals("Округлённые блоки")
+                    ? (int) Math.floor(client.player.getX()) + " " + (int) Math.floor(client.player.getY()) + " " + (int) Math.floor(client.player.getZ())
+                    : String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", client.player.getX(), client.player.getY(), client.player.getZ()));
+                if (ModuleSettings.bool("CoordinatesHUD", "showDirection", true)) {
+                    value += "  " + client.player.getHorizontalFacing().getName().toUpperCase(java.util.Locale.ROOT);
+                }
                 draw.drawText(client.textRenderer, value, 8, 8, 0xFFFFFFFF, true);
             }
             ModuleManager.ClientModule fps = ModuleManager.getModule("FPSHUD");
             if (fps != null && fps.enabled())
-                draw.drawText(client.textRenderer, "FPS: " + client.getCurrentFps(), 8, 21, 0xFFFFFFFF, true);
+                draw.drawText(client.textRenderer, (ModuleSettings.bool("FPSHUD", "showLabel", true) ? "FPS: " : "")
+                    + client.getCurrentFps(), 8, 21, 0xFFFFFFFF, true);
 
             ModuleManager.ClientModule ping = ModuleManager.getModule("PingHUD");
             if (ping != null && ping.enabled() && client.getNetworkHandler() != null) {
                 var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-                if (entry != null) draw.drawText(client.textRenderer, "Ping: " + entry.getLatency() + " ms", 8, 34, 0xFFFFFFFF, true);
+                if (entry != null) draw.drawText(client.textRenderer,
+                    (ModuleSettings.bool("PingHUD", "showLabel", true) ? "Ping: " : "") + entry.getLatency() + " ms",
+                    8, 34, 0xFFFFFFFF, true);
             }
 
             ModuleManager.ClientModule compass = ModuleManager.getModule("CompassHUD");
             if (compass != null && compass.enabled()) {
-                String[] directions = {"Ю", "З", "С", "В"};
+                String[] directions = ModuleSettings.mode("CompassHUD", "style", "Русский").equals("Английский")
+                    ? new String[] {"S", "W", "N", "E"}
+                    : ModuleSettings.mode("CompassHUD", "style", "Русский").equals("Краткий")
+                        ? new String[] {"↓", "←", "↑", "→"} : new String[] {"Ю", "З", "С", "В"};
                 int index = Math.floorMod((int)Math.floor((client.player.getYaw() + 45.0F) / 90.0F), 4);
                 draw.drawText(client.textRenderer, "Направление: " + directions[index], 8, 47, 0xFFFFFFFF, true);
             }
 
             ModuleManager.ClientModule clock = ModuleManager.getModule("ClockHUD");
             if (clock != null && clock.enabled()) {
-                long dayTicks = Math.floorMod(client.world == null ? 0L : client.world.getTimeOfDay(), 24000L);
-                long minutes = (dayTicks * 60L / 1000L) % 1440L;
-                draw.drawText(client.textRenderer,
-                    String.format(java.util.Locale.ROOT, "Время мира: %02d:%02d", minutes / 60L, minutes % 60L),
-                    8, 60, 0xFFFFFFFF, true);
+                if (ModuleSettings.mode("ClockHUD", "clockType", "Игровое").equals("Реальное")) {
+                    var now = java.time.LocalTime.now();
+                    draw.drawText(client.textRenderer, String.format(java.util.Locale.ROOT, "Время: %02d:%02d", now.getHour(), now.getMinute()),
+                        8, 60, 0xFFFFFFFF, true);
+                } else {
+                    long dayTicks = Math.floorMod(client.world == null ? 0L : client.world.getTimeOfDay(), 24000L);
+                    long minutes = (dayTicks * 60L / 1000L) % 1440L;
+                    draw.drawText(client.textRenderer,
+                        String.format(java.util.Locale.ROOT, "Время мира: %02d:%02d", minutes / 60L, minutes % 60L),
+                        8, 60, 0xFFFFFFFF, true);
+                }
             }
 
             ModuleManager.ClientModule speedometer = ModuleManager.getModule("Speedometer");
             if (speedometer != null && speedometer.enabled()) {
                 var velocity = client.player.getVelocity();
                 double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
+                boolean kmh = ModuleSettings.mode("Speedometer", "unit", "Блок/с").equals("Км/ч");
                 draw.drawText(client.textRenderer,
-                    String.format(java.util.Locale.ROOT, "Скорость: %.2f блок/с", speed),
+                    String.format(java.util.Locale.ROOT, "Скорость: %.2f %s", speed * (kmh ? 72.0 : 1.0), kmh ? "км/ч" : "блок/с"),
                     8, 73, 0xFFFFFFFF, true);
             }
 
