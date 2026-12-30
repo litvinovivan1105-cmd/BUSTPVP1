@@ -161,10 +161,16 @@ public final class ModuleSettings {
             slider("maxPlayers", "Максимум игроков", 16, 1, 32, 1));
         add("CoordinatesHUD", toggle("showDirection", "Показывать направление", true),
             mode("format", "Формат координат", 0, "XYZ", "Округлённые блоки"));
+        add("ArmorHUD", toggle("showName", "Название предмета", true),
+            toggle("showDurability", "Прочность в процентах", true));
+        add("PotionHUD", toggle("showDuration", "Время эффекта", true),
+            toggle("showAmplifier", "Уровень эффекта", true));
         add("FPSHUD", toggle("showLabel", "Показывать подпись FPS", true));
         add("PingHUD", toggle("showLabel", "Показывать подпись Ping", true));
         add("CompassHUD", mode("style", "Стиль компаса", 0, "Русский", "Английский", "Краткий"));
-        add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"));
+        add("Speedometer", mode("unit", "Единицы скорости", 0, "Блок/с", "Км/ч"),
+            mode("precision", "Точность", 1, "Целые", "Два знака"),
+            toggle("showLabel", "Показывать подпись", true));
         add("SafeWalk", toggle("onlyOnGround", "Только на земле", true));
         add("Spider", slider("climbSpeed", "Скорость подъёма", 0.20, 0.05, 0.42, 0.01));
         add("Step", slider("height", "Высота шага", 1.0, 1.0, 2.5, 0.5),
